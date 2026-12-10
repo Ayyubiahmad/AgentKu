@@ -2,10 +2,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { exit, onBackButtonPress } from "@tauri-apps/api/app";
 import "./styles.css";
-import iconMahkota from "./assets/icon-mahkota.png";
-import iconGerbang from "./assets/icon-gerbang.png";
-import iconBulan from "./assets/icon-bulan.png";
-import iconSenja from "./assets/icon-senja.png";
 import iconChibi from "./assets/icon-chibi.png";
 import iconLuno from "./assets/icon-luno.png";
 import iconBara from "./assets/icon-bara.png";
@@ -733,7 +729,6 @@ type ModalState =
   | { kind: "loginFailed"; uuid: string; message: string };
 
 let snapshot: ManagerSnapshot | null = null;
-let mockMode = false;
 let tab: TabId = "chat";
 let room: RoomRef | null = null;
 let modal: ModalState = { kind: "none" };
@@ -853,7 +848,6 @@ const APP_ICONS: { id: string; label: string; img: string }[] = [
 let pinSetupStage: "new" | "confirm" = "new";
 let pinSetupFirst = "";
 
-const params = new URLSearchParams(location.search);
 const MEMBER_COLORS = ["#1d9e75", "#e07b39", "#7c5cd6", "#0e7c86", "#d64f8b", "#3b7dd8", "#b8860b", "#5b8c5a"];
 const GROUP_COLORS = ["#2f7cf6", "#14b8a6", "#e5484d", "#8b5cf6", "#f59e0b", "#22a55b", "#ec4899"];
 const ACCENTS = ["auto", "#0174e9", "#ffffff", "#8e7054", "#2f7cf6", "#7c5cd6", "#e40883", "#c76a00", "#518401"];
@@ -998,13 +992,11 @@ async function readImageFile(f: File, maxDim: number, square: boolean, quality =
     return null;
   }
   // 1) Native Android (paling robust: EXIF, HEIC, foto raksasa).
-  if (!mockMode) {
-    try {
-      const b64 = await fileToBase64(f);
-      const res = await invoke<{ dataUrl: string }>("decode_photo_image", { base64Data: b64, maxDim, square });
-      if (res?.dataUrl?.startsWith("data:image/")) return res.dataUrl;
-    } catch { /* lanjut ke jalur canvas */ }
-  }
+  try {
+    const b64 = await fileToBase64(f);
+    const res = await invoke<{ dataUrl: string }>("decode_photo_image", { base64Data: b64, maxDim, square });
+    if (res?.dataUrl?.startsWith("data:image/")) return res.dataUrl;
+  } catch { /* lanjut ke jalur canvas */ }
   // 2) createImageBitmap (menghormati orientasi EXIF bila didukung).
   try {
     const bmp = await createImageBitmap(f, { imageOrientation: "from-image" } as ImageBitmapOptions);
@@ -1123,7 +1115,7 @@ function friendlyError(e: unknown): string {
 }
 async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T | null> {
   try {
-    const res = (mockMode ? await mockCall(cmd, args) : await invoke<T>(cmd, args)) as T;
+    const res = (await invoke<T>(cmd, args)) as T;
     if (res && typeof res === "object" && "accounts" in (res as Record<string, unknown>)) {
       snapshot = res as unknown as ManagerSnapshot;
       onSnapshot();
@@ -1508,244 +1500,6 @@ async function ensureDefaultGroups() {
   }
 }
 
-// ---------- mock engine (untuk pratinjau/screenshot) ----------
-function mockSnapshot(): ManagerSnapshot {
-  const now = Date.now();
-  const mkAcc = (uuid: string, alias: string, _minsAgo: number, quota: string, pct: number, avatarUrl: string | null = null): AccountRecord => ({
-    providerId: "muse", uuid, alias, createdAtMs: now - 86400000 * 5, autoAlias: false,
-    proxyUrl: null, timezone: "Asia/Jakarta", avatarUrl,
-    quotaText: quota, quotaPercent: pct,
-    quotaDetail: { planLabel: "Paket gratis", planValue: `${pct}% terpakai`, planSubtext: "Batas mingguan diatur ulang Senin", planUsedPercent: pct, extraLabel: "Token tambahan", extraValue: "Sisa 30 token", extraSubtext: "Tidak kedaluwarsa", extraUsedPercent: 70, weeklyResetAtMs: now + 3 * 86400000, topupBalance: 30, topupTotal: 100 },
-    authState: "authenticated", cookieExpiresAtMs: null, cookieSessionOnly: false, lightweightChat: true,
-  });
-  const a1 = mkAcc("mock-1", "Hanna", 1, "Paket gratis · 42%", 42, iconMahkota);
-  const a2 = mkAcc("mock-2", "Jendela Misteri", 28, "Paket gratis · 67%", 67, iconBulan);
-  const a3 = mkAcc("mock-3", "Yura Klip", 2, "Paket gratis · 18%", 18, iconGerbang);
-  if (!store.ownerPhoto) store.ownerPhoto = iconSenja;
-  if (!store.ownerStatus) { store.ownerStatus = "Sibuk · produksi Reels"; store.ownerStatusKind = "sibuk"; }
-  store.lastActivity["muse:mock-1"] = now - 60000;
-  store.lastActivity["muse:mock-2"] = now - 28 * 60000;
-  store.lastActivity["muse:mock-3"] = now - 120000;
-  store.channels["muse:mock-1"] = "@diorama.cerita · @angkerstories";
-  store.channels["muse:mock-2"] = "@jendelamisteri.official";
-  store.channels["muse:mock-3"] = "@YuraClipsy3k";
-  const key = (u: string): AccountKey => ({ providerId: "muse", uuid: u });
-  const msg = (id: string, role: string, sender: AccountKey | null, senderName: string, content: string, minsAgo: number, status: GroupChatMessage["status"] = "done"): GroupChatMessage => ({
-    id, role, sender, senderName, content, createdAtMs: now - minsAgo * 60000, status,
-    targets: [], error: null,
-  });
-  const groupMsgs: GroupChatMessage[] = [
-    msg("m1", "user", null, "Paksu", "@all Absen", 42),
-    msg("m2", "assistant", key("mock-1"), a1.alias, "Hadir, Bos 👋 siap jalan.", 41),
-    msg("m3", "assistant", key("mock-2"), a2.alias, "Hadir! Jendela standby.", 41),
-    msg("m4", "assistant", key("mock-3"), a3.alias, "Hadir, Yura siap ✅", 40),
-    msg("m5", "user", null, "Paksu", "Status upload hari ini gimana?", 12),
-    msg("m6", "assistant", key("mock-1"), a1.alias, "Diorama 09.00 Pajajaran Menghilang sudah tayang. Komodo 12.00 terjadwal, Sultan Hasanuddin 17.00 terjadwal.", 11),
-    msg("m7", "assistant", key("mock-3"), a3.alias, "Yura: 3 video siap antre — 09.00 Nyamuk Gatal, 12.00 Tersedak, 19.00 Penumpang Terakhir Kereta Malam Part 10.", 10),
-  ];
-  const groups: GroupChatRecord[] = [
-    { id: "g-main", name: "AgentKu", members: [key("mock-1"), key("mock-2"), key("mock-3")], createdAtMs: now - 86400000, messages: groupMsgs, sharedContext: "", sharedSkills: [], memberRoles: [] },
-    { id: "g-d1", name: "Divisi 1", members: [key("mock-1"), key("mock-2"), key("mock-3")], createdAtMs: now - 86400000, messages: [], sharedContext: "", sharedSkills: [], memberRoles: [] },
-    { id: "g-d2", name: "Divisi 2", members: [key("mock-1"), key("mock-2"), key("mock-3")], createdAtMs: now - 86400000, messages: [], sharedContext: "", sharedSkills: [], memberRoles: [] },
-  ];
-  store.defaultGroupIds = ["g-main", "g-d1", "g-d2"];
-  const today = dateISO(new Date());
-  if (!store.schedule[today]) {
-    store.schedule[today] = {
-      "muse:mock-1": [
-        { id: "s1", time: "09:00", title: "Kenapa Kerajaan Pajajaran Menghilang?", status: "tayang" },
-        { id: "s2", time: "12:00", title: "Kenapa Komodo Hanya Ada di Indonesia?", status: "terjadwal" },
-        { id: "s3", time: "17:00", title: "Kenapa Sultan Hasanuddin Disebut Ayam Jantan dari Timur?", status: "terjadwal" },
-      ],
-      "muse:mock-2": [
-        { id: "s4", time: "16:00", title: "Pompa Nomor Tiga Itu Mengisi Sendiri", status: "terjadwal" },
-        { id: "s5", time: "20:00", title: "Mesin Cuci Nomor 7 Itu Berputar Sendiri", status: "siap" },
-      ],
-      "muse:mock-3": [],
-    };
-  }
-  return {
-    platform: "android",
-    providers: [{ id: "muse", name: "Muse", shortName: "Muse", enabled: true, statusText: "", entryUrl: "https://muse.ai/", homepageUrl: "https://muse.ai/", callbackOrigins: [], verifiedMethods: [] }],
-    accounts: [a1, a2, a3],
-    selectedProviderId: "muse",
-    activeAccount: null, switchingAccount: null,
-    warmAccounts: [key("mock-1"), key("mock-3")],
-    lastCommitted: null, pendingCleanup: [], conflicts: [], notice: null, modalActive: false,
-    settings: { minimizeToTray: false, globalShortcut: "", autoApprove: false, isolateSameProxyKeepAlive: false, silentSyncIntervalMins: 10, replyNotificationEnabled: true },
-    globalShortcutActive: false, globalShortcutError: null,
-    groupChats: groups, activeGroupId: "g-main",
-    externalAgents: [
-      { id: "mock-agent-1", kind: "openai_api", name: "DeepSeek", baseUrl: "https://api.deepseek.com/v1", apiKey: "sk-mock", model: "deepseek-chat", command: "", args: [], workdir: null, createdAtMs: now - 3600000 },
-    ],
-    promptTemplates: [
-      { id: "pt-sum", shortcut: "sum", title: "Ringkas", content: "Ringkas percakapan ini jadi poin-poin singkat." },
-      { id: "pt-tr", shortcut: "tr", title: "Terjemahkan", content: "Terjemahkan teks berikut ke Bahasa Indonesia:" },
-      { id: "pt-code", shortcut: "code", title: "Bantu coding", content: "Bantu saya menulis kode untuk:" },
-    ],
-    cueDirectChats: [
-      { providerId: "muse", accountUuid: "mock-1", messages: [
-        msg("d1", "user", null, "Paksu", "Besok jadwal Diorama jam berapa aja?", 90),
-        msg("d2", "assistant", key("mock-1"), a1.alias, "Besok: 09.00 Pajajaran Menghilang, 12.00 Komodo, 17.00 Sultan Hasanuddin. Semua sudah terjadwal.", 89),
-      ] },
-      { providerId: "muse", accountUuid: "mock-3", messages: [
-        msg("d3", "assistant", key("mock-3"), a3.alias, "Video klip 19.00 sudah siap, tinggal QC.", 30),
-      ] },
-    ],
-  };
-}
-let mockSnap: ManagerSnapshot | null = null;
-async function mockCall(cmd: string, args?: Record<string, unknown>): Promise<unknown> {
-  if (!mockSnap) mockSnap = mockSnapshot();
-  const snap = mockSnap;
-  const now = Date.now();
-  const pushReply = (msgs: GroupChatMessage[], senderUuid: string, text: string) => {
-    const acc = snap.accounts.find((a) => a.uuid === senderUuid);
-    const m: GroupChatMessage = { id: uid(), role: "assistant", sender: { providerId: "muse", uuid: senderUuid }, senderName: acc?.alias ?? "Muse", content: "", createdAtMs: now, status: "streaming", targets: [], error: null };
-    msgs.push(m);
-    render();
-    window.setTimeout(() => { m.content = text; m.status = "done"; m.createdAtMs = Date.now(); onSnapshot(); render(); }, 1400);
-  };
-  switch (cmd) {
-    case "get_manager_state": return snap;
-    case "send_group_message": {
-      const g = snap.groupChats.find((x) => x.id === args?.groupId);
-      if (!g) return snap;
-      g.messages.push({ id: uid(), role: "user", sender: null, senderName: store.ownerName, content: String(args?.content ?? ""), createdAtMs: now, status: "done", targets: (args?.targetMembers as AccountKey[]) ?? [], error: null });
-      const targets = ((args?.targetMembers as AccountKey[] | null) ?? g.members).map((t) => t.uuid);
-      window.setTimeout(() => {
-        for (const u of targets) pushReply(g.messages, u, "Siap, Bos. Sudah saya catat dan saya kerjakan.");
-      }, 500);
-      return snap;
-    }
-    case "send_direct_message": {
-      const uuid = String(args?.uuid ?? "");
-      const targetAcc = snap.accounts.find((a) => a.uuid === uuid);
-      if (targetAcc && targetAcc.authState !== "authenticated") {
-        throw new Error("Silakan selesaikan otorisasi masuk akun Muse ini terlebih dahulu");
-      }
-      let chat = snap.cueDirectChats?.find((c) => c.accountUuid === uuid);
-      if (!chat) { chat = { providerId: String(args?.providerId ?? "muse"), accountUuid: uuid, messages: [] }; snap.cueDirectChats?.push(chat); }
-      const atts = (args?.attachments as DirectUploadAttachment[] | undefined) ?? [];
-      const media = atts.map((a) => a.mimeType.startsWith("image/")
-        ? { kind: "image", url: `data:${a.mimeType};base64,${a.dataBase64}`, mimeType: a.mimeType, name: a.name }
-        : a.mimeType.startsWith("audio/")
-          ? { kind: "audio", url: `data:${a.mimeType};base64,${a.dataBase64}`, mimeType: a.mimeType, name: a.name }
-          : a.mimeType.startsWith("video/")
-            ? { kind: "video", url: `data:${a.mimeType};base64,${a.dataBase64}`, mimeType: a.mimeType, name: a.name }
-            : { kind: "file", url: "", mimeType: a.mimeType, name: a.name });
-      chat.messages.push({ id: uid(), role: "user", sender: null, senderName: store.ownerName, content: String(args?.content ?? ""), createdAtMs: now, status: "done", targets: [], error: null, media });
-      window.setTimeout(() => pushReply(chat!.messages, uuid, "Siap, Bos. Lagi saya siapkan ya."), 500);
-      return snap;
-    }
-    case "create_group_chat": {
-      const g: GroupChatRecord = { id: uid(), name: String(args?.name ?? "Grup"), members: (args?.members as AccountKey[]) ?? [], createdAtMs: now, messages: [], sharedContext: "", sharedSkills: [], memberRoles: [] };
-      snap.groupChats.push(g);
-      return snap;
-    }
-    case "update_group_chat": {
-      const g = snap.groupChats.find((x) => x.id === args?.groupId);
-      if (g) { g.name = String(args?.name ?? g.name); g.members = (args?.members as AccountKey[]) ?? g.members; if (args?.photoUrl !== undefined) g.photoUrl = args.photoUrl ? String(args.photoUrl) : null; }
-      return snap;
-    }
-    case "delete_group_chat": snap.groupChats = snap.groupChats.filter((x) => x.id !== args?.groupId); return snap;
-    case "add_account": {
-      const uuid = uid();
-      snap.accounts.push({ providerId: "muse", uuid, alias: String(args?.alias || `Muse ${snap.accounts.length + 1}`), createdAtMs: now, autoAlias: false, proxyUrl: null, timezone: "Asia/Jakarta", avatarUrl: null, quotaText: null, quotaPercent: null, quotaDetail: null, authState: "logged_out", cookieExpiresAtMs: null, cookieSessionOnly: false, lightweightChat: true });
-      return snap;
-    }
-    case "remove_account": snap.accounts = snap.accounts.filter((a) => a.uuid !== args?.uuid); return snap;
-    case "rename_account": { const a = snap.accounts.find((x) => x.uuid === args?.uuid); if (a) a.alias = String(args?.alias ?? a.alias); return snap; }
-    case "set_account_lightweight_chat": { const a = snap.accounts.find((x) => x.uuid === args?.uuid); if (a) a.lightweightChat = Boolean(args?.enabled); return snap; }
-    case "import_account_cookies": { const a = snap.accounts.find((x) => x.uuid === args?.uuid); if (a) { a.authState = "authenticated"; a.quotaText = "Paket gratis · 5%"; a.quotaPercent = 5; } return snap; }
-    case "clear_account_data": { const a = snap.accounts.find((x) => x.uuid === args?.uuid); if (a) { a.authState = "logged_out"; a.quotaText = null; a.quotaPercent = null; a.quotaDetail = null; } return snap; }
-    case "trigger_quota_sync": return snap;
-    case "test_account_proxy": return { ok: true, latencyMs: 120, statusCode: 200, targetHost: "muse.ai", usedProxy: false, message: "Rute langsung Nexora · Tanpa proxy — koneksi langsung · muse.ai · latensi 120ms (koneksi pertama 240ms · HTTP 200) · IP keluar 36.85.10.20 (ID · Jakarta)", exitIp: "36.85.10.20", exitLocation: "ID · Jakarta", exitTimezone: "Asia/Jakarta", routeLabel: "Rute langsung Nexora" } satisfies ProxyTestResult;
-    case "clear_direct_chat": { const c = snap.cueDirectChats?.find((x) => x.accountUuid === args?.uuid); if (c) c.messages = []; return snap; }
-    case "clear_group_messages": { const g = snap.groupChats.find((x) => x.id === args?.groupId); if (g) g.messages = []; return snap; }
-    case "delete_direct_message": { const c = snap.cueDirectChats?.find((x) => x.accountUuid === args?.uuid); if (c) c.messages = c.messages.filter((x) => x.id !== args?.msgId); return snap; }
-    case "recall_direct_message": { const m = snap.cueDirectChats?.find((x) => x.accountUuid === args?.uuid)?.messages.find((x) => x.id === args?.msgId); if (m && m.role === "user") { m.content = ""; m.media = []; m.status = "recalled"; } return snap; }
-    case "delete_group_message": { const g = snap.groupChats.find((x) => x.id === args?.groupId); if (g) g.messages = g.messages.filter((x) => x.id !== args?.msgId); return snap; }
-    case "recall_group_message": { const m = snap.groupChats.find((x) => x.id === args?.groupId)?.messages.find((x) => x.id === args?.msgId); if (m && m.role === "user") { m.content = ""; m.media = []; m.status = "recalled"; } return snap; }
-    case "save_prompt_template": {
-      snap.promptTemplates ??= [];
-      const id = String(args?.id ?? "") || uid();
-      const rec = { id, shortcut: String(args?.shortcut ?? ""), title: String(args?.title ?? ""), content: String(args?.content ?? "") };
-      const i = snap.promptTemplates.findIndex((x) => x.id === id);
-      if (i >= 0) snap.promptTemplates[i] = rec; else snap.promptTemplates.push(rec);
-      return snap;
-    }
-    case "delete_prompt_template": snap.promptTemplates = (snap.promptTemplates ?? []).filter((x) => x.id !== args?.id); return snap;
-    case "upsert_external_agent": {
-      const id = String(args?.id ?? "") || uid();
-      const rec = { id, kind: (args?.kind as "openai_api" | "local_cli") ?? "openai_api", name: String(args?.name ?? "Agen"), baseUrl: String(args?.baseUrl ?? ""), apiKey: String(args?.apiKey ?? ""), model: String(args?.model ?? ""), command: String(args?.command ?? ""), args: (args?.args as string[]) ?? [], workdir: (args?.workdir as string | null) ?? null, createdAtMs: now };
-      const i = snap.externalAgents.findIndex((x) => x.id === id);
-      if (i >= 0) snap.externalAgents[i] = rec; else snap.externalAgents.push(rec);
-      return snap;
-    }
-    case "delete_external_agent": snap.externalAgents = snap.externalAgents.filter((x) => x.id !== args?.id); return snap;
-    case "set_ui_zoom": if (snap.settings) snap.settings.uiZoomPercent = Number(args?.zoomPercent ?? 100); return snap;
-    case "start_lan_sync_share": case "start_relay_sync_share":
-      return { mode: cmd === "start_relay_sync_share" ? "relay" : "lan", address: "192.168.1.20:48123", passphrase: "482913", syncUri: "maam-sync://192.168.1.20:48123#482913", qrSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><rect x="10" y="10" width="24" height="24" fill="#111"/><rect x="66" y="10" width="24" height="24" fill="#111"/><rect x="10" y="66" width="24" height="24" fill="#111"/><rect x="45" y="45" width="12" height="12" fill="#111"/></svg>', expiresAtMs: now + 180000, maxDownloads: 3, accountCount: snap.accounts.length, cookieAccountCount: snap.accounts.length };
-    case "stop_lan_sync_share": return null;
-    case "scan_sync_qr_code": return { content: "maam-sync://192.168.1.20:48123#482913", cancelled: false };
-    case "pull_lan_sync_share": case "pull_webdav_sync": case "import_sync_bundle":
-      return { snapshot: snap, summary: { addedAccounts: 1, updatedAccounts: 2, importedCookieAccounts: 3, skippedCookieAccounts: 0, mergedGroups: 1, mergedExternalAgents: 0 } };
-    case "test_webdav_sync": return { ok: true, remoteUrl: String(args?.url ?? ""), fileExists: true, message: "(mock) Koneksi WebDAV berhasil, file sinkron ditemukan." };
-    case "push_webdav_sync": return { remoteUrl: String(args?.url ?? ""), accountCount: snap.accounts.length, cookieAccountCount: snap.accounts.length, sizeBytes: 123456 };
-    case "update_webdav_auto_sync": {
-      snap.settings.webdav = { url: String(args?.url ?? ""), username: String(args?.username ?? ""), password: String(args?.password ?? ""), filename: String(args?.filename ?? "maam-sync.maam"), syncPassphrase: String(args?.syncPassphrase ?? ""), autoSyncEnabled: Boolean(args?.autoSyncEnabled), autoPullOnStartup: Boolean(args?.autoPullOnStartup), autoPushIntervalMins: Number(args?.autoPushIntervalMins ?? 15), autoIncludeProxy: Boolean(args?.autoIncludeProxy), lastSyncStatus: "Berhasil (mock)", lastSyncAtMs: now };
-      return snap;
-    }
-    case "export_sync_bundle": return { filename: "maam-sync.maam", savedPath: null, downloadId: null, bundleJson: "{\"mock\":\"terenkripsi\"}", accountCount: snap.accounts.length, cookieAccountCount: snap.accounts.length };
-    case "retry_group_message": case "retry_direct_message": return snap;
-    case "resolve_direct_approval": return snap;
-    case "switch_account": {
-      (window as unknown as Record<string, unknown>).__lastSwitchArgs = args;
-      if (localStorage.getItem("__mockLoginFail") === "1") { snap.switchingAccount = null; snap.notice = "Gagal membuka halaman sesi terpisah: uji gagal"; return snap; }
-      snap.switchingAccount = { providerId: "muse", uuid: String(args?.uuid ?? "") };
-      snap.notice = null;
-      { const a = snap.accounts.find((x) => x.uuid === args?.uuid); if (a && a.authState !== "authenticated") { a.authState = "authenticated"; a.quotaText = "Paket gratis · 5%"; a.quotaPercent = 95; a.quotaDetail = { planLabel: "Paket gratis", planValue: "5% terpakai", planSubtext: "Batas mingguan diatur ulang Senin", planUsedPercent: 5, extraLabel: null, extraValue: null, extraSubtext: null, extraUsedPercent: null, weeklyResetAtMs: now + 5 * 86400000, topupBalance: null, topupTotal: null }; } }
-      toast("(mock) Halaman login akun dibuka");
-      return snap;
-    }
-    case "reload_account": {
-      const a = snap.accounts.find((x) => x.uuid === args?.uuid);
-      if (a && a.authState === "authenticated" && !a.avatarUrl) a.avatarUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
-      (window as unknown as Record<string, unknown>).__lastReloadArgs = args;
-      return snap;
-    }
-    case "select_group_chat": return snap;
-    case "update_app_settings": {
-      if (snap.settings) {
-        snap.settings.silentSyncIntervalMins = Number(args?.silentSyncIntervalMins ?? snap.settings.silentSyncIntervalMins);
-        snap.settings.replyNotificationEnabled = Boolean(args?.replyNotificationEnabled ?? true);
-      }
-      return snap;
-    }
-    case "post_local_notification": toast(`🔔 ${String(args?.title ?? "")}`); return null;
-    case "open_app_settings": toast("(mock) Info aplikasi dibuka"); return undefined;
-    case "request_battery_exemption": return false;
-    case "biometric_available": return true;
-    case "authenticate_biometric": return true;
-    case "export_talk_backup": return { filename: "agentku-cadangan.maam", bundleJson: "{\"mock\":true}" };
-    case "import_talk_backup": return { localStoreJson: null };
-    case "open_external_url": return null;
-    case "get_vpn_status": return { vpnActive: true, apps: [{ packageName: "com.example.pawxy", label: "Pawxy" }, { packageName: "com.example.vpn", label: "VPN Cepat" }] };
-    case "set_app_icon": return { iconId: String(args?.iconId ?? "chibi") };
-    case "get_app_icon": return { iconId: store.appIcon };
-    case "check_exit_ip": return { ip: "135.136.109.118", city: "Los Angeles", region: "California", country: "US", org: "AS9009 M247", timezone: "America/Los_Angeles" };
-    case "open_vpn_app": toast("Membuka aplikasi VPN…"); return null;
-    case "open_vpn_settings": toast("Membuka pengaturan VPN Android…"); return null;
-    case "test_reply_notification": toast("🔔 Notifikasi uji terkirim"); return null;
-    case "speech_capabilities": return { sttAvailable: true, ttsAvailable: true, micPermission: true };
-    case "recognize_speech_once": return { text: "Halo, ini uji panggilan suara." };
-    case "stop_speech_recognition": case "stop_speaking": case "set_call_speaker": return null;
-    case "speak_text": return { ok: true };
-    default: return snap;
-  }
-}
-
 // ---------- theme ----------
 function fontZoomPercent(): number {
   return store.fontScale === "kecil" ? 85 : store.fontScale === "besar" ? 118 : 100;
@@ -1852,11 +1606,9 @@ function render() {
   // modal aktif, Rust menahan penyegaran tampilan sesi di belakangnya.
   if (modal.kind !== lastModalKind) {
     lastModalKind = modal.kind;
-    if (!mockMode) {
-      void invoke<ManagerSnapshot>("set_modal_active", { active: modal.kind !== "none" })
-        .then((res) => { if (res && typeof res === "object" && "accounts" in res) snapshot = res; })
-        .catch(() => {});
-    }
+    void invoke<ManagerSnapshot>("set_modal_active", { active: modal.kind !== "none" })
+      .then((res) => { if (res && typeof res === "object" && "accounts" in res) snapshot = res; })
+      .catch(() => {});
   }
   renderInner();
   translateUI();
@@ -3194,12 +2946,6 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 async function recognizeOnce(s: CallSession): Promise<string> {
-  if (mockMode) {
-    const q = (window as unknown as { __mockSpeechTexts?: string[] }).__mockSpeechTexts;
-    await sleep(120);
-    if (Array.isArray(q)) return q.shift() ?? "";
-    return s.turn === 0 ? "Halo, ini uji panggilan suara." : "";
-  }
   // Jalur utama: pengenal suara native Android (id-ID).
   try {
     const res = await invoke<{ text?: string; error?: string }>("recognize_speech_once", { lang: "id-ID", timeoutMs: 14000 });
@@ -3268,12 +3014,10 @@ async function speakReply(s: CallSession, text: string): Promise<void> {
   const clean = cleanForSpeech(text);
   if (!clean) return;
   s.barge = false;
-  if (!mockMode) {
-    try {
-      await invoke("speak_text", { text: clean, lang: "id-ID", speaker: s.speaker });
-      return;
-    } catch { /* jatuh ke TTS WebView */ }
-  }
+  try {
+    await invoke("speak_text", { text: clean, lang: "id-ID", speaker: s.speaker });
+    return;
+  } catch { /* jatuh ke TTS WebView */ }
   await new Promise<void>((resolve) => {
     try {
       const synth = window.speechSynthesis;
@@ -5471,58 +5215,42 @@ async function init() {
 }
 async function initInner() {
   bindViewportSync();
-  mockMode = params.get("mock") === "1" || !("__TAURI_INTERNALS__" in window);
   void invoke("diag_log", { message: "init: mulai" }).catch(() => {});
   // Listener dipasang sebelum mengambil state awal agar snapshot yang
   // dipancarkan Rust selama pengambilan state tidak hilang (paritas Nexora).
-  if (!mockMode) {
-    try {
-      await listen<ManagerSnapshot>("manager-state-changed", (e) => { snapshot = e.payload; onSnapshot(); render(); });
-      await listen<AiReplyNotificationPayload>("ai-reply-notify", (e) => {
-        if (!store.notif.enabled || !e.payload?.playSound) return;
-        if (store.notif.tagOnly) {
-          const txt = `${e.payload.title} ${e.payload.body}`;
-          if (!txt.includes("@" + store.ownerName) && !/@all\b/i.test(txt)) return;
-        }
-        beep();
-      });
-      await listen("notification-open-target", () => { tab = "chat"; room = null; render(); });
-    } catch { /* event opsional */ }
-    // Tombol kembali Android (v1.0.4): pendaftarannya butuh izin
-    // core:app:allow-register-listener (lihat
-    // src-tauri/capabilities/manager.json). Di v1.0.3 izin itu tidak ada,
-    // jadi pendaftaran ditolak diam-diam oleh Tauri dan tombol kembali
-    // langsung keluar aplikasi di semua layar. Kegagalan dicatat lewat
-    // diag_log supaya ketahuan, bukan ditelan diam-diam.
-    void onBackButtonPress(() => { handleAndroidBack(); }).catch((e) => {
-      void invoke("diag_log", { message: `back-button: pendaftaran gagal: ${e}` }).catch(() => {});
+  try {
+    await listen<ManagerSnapshot>("manager-state-changed", (e) => { snapshot = e.payload; onSnapshot(); render(); });
+    await listen<AiReplyNotificationPayload>("ai-reply-notify", (e) => {
+      if (!store.notif.enabled || !e.payload?.playSound) return;
+      if (store.notif.tagOnly) {
+        const txt = `${e.payload.title} ${e.payload.body}`;
+        if (!txt.includes("@" + store.ownerName) && !/@all\b/i.test(txt)) return;
+      }
+      beep();
     });
-  }
+    await listen("notification-open-target", () => { tab = "chat"; room = null; render(); });
+  } catch { /* event opsional */ }
+  // Tombol kembali Android (v1.0.4): pendaftarannya butuh izin
+  // core:app:allow-register-listener (lihat
+  // src-tauri/capabilities/manager.json). Di v1.0.3 izin itu tidak ada,
+  // jadi pendaftaran ditolak diam-diam oleh Tauri dan tombol kembali
+  // langsung keluar aplikasi di semua layar. Kegagalan dicatat lewat
+  // diag_log supaya ketahuan, bukan ditelan diam-diam.
+  void onBackButtonPress(() => { handleAndroidBack(); }).catch((e) => {
+    void invoke("diag_log", { message: `back-button: pendaftaran gagal: ${e}` }).catch(() => {});
+  });
   await call("get_manager_state");
   // Samakan zoom backend dengan pilihan ukuran huruf tersimpan agar
   // ukuran tetap sama setelah aplikasi dibuka ulang.
-  if (!mockMode && snapshot && (snapshot.settings?.uiZoomPercent ?? 100) !== fontZoomPercent()) {
+  if (snapshot && (snapshot.settings?.uiZoomPercent ?? 100) !== fontZoomPercent()) {
     void call("set_ui_zoom", { zoomPercent: fontZoomPercent(), persist: true });
   }
   void invoke("diag_log", { message: "init: get_manager_state ok" }).catch(() => {});
-  if (mockMode) {
-    const t = params.get("tab");
-    if (t === "dashboard" || t === "anggota" || t === "pengaturan") tab = t;
-    const pg = params.get("page");
-    if (pg === "profil" || pg === "jaringan" || pg === "tema" || pg === "keamanan" || pg === "notifikasi" || pg === "bahasa" || pg === "tentang") { tab = "pengaturan"; settingsPage = pg; }
-    const theme = params.get("theme");
-    if (theme === "pixel" || theme === "simpel" || theme === "teal" || theme === "kertas") store.theme = theme;
-    const langP = params.get("lang");
-    if (langP && ["id", "en", "zh", "ja", "ko", "ar", "hi", "es", "fr", "de", "pt", "ru"].includes(langP)) store.lang = langP as LangId;
-    const rm = params.get("room");
-    if (rm === "g-main") room = { kind: "group", id: "g-main" };
-    else if (rm?.startsWith("d:")) room = { kind: "direct", uuid: rm.slice(2) };
-  }
-  if (store.pinHash && !mockMode) { locked = true; biometricTried = false; }
+  if (store.pinHash) { locked = true; biometricTried = false; }
   render();
   void invoke("diag_log", { message: "init: render pertama ok" }).catch(() => {});
   window.setInterval(() => { void runSchedulers(); }, 20000);
-  window.setInterval(() => { if (!mockMode && !loginGuardActive() && !snapshot?.switchingAccount) void call("trigger_quota_sync"); }, 30 * 60 * 1000);
+  window.setInterval(() => { if (!loginGuardActive() && !snapshot?.switchingAccount) void call("trigger_quota_sync"); }, 30 * 60 * 1000);
   // Gambar lampiran yang benar-benar gagal dimuat diganti chip nama berkas
   // (bukan ikon rusak / teks alt). Event error tidak membuih, jadi dengarkan
   // di fase capture.
