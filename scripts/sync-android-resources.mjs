@@ -89,6 +89,18 @@ if (existsSync(manifestPath)) {
     );
   }
 
+  // 3. v1.0.5 — extractNativeLibs="false": file .so tetap terkompresi di
+  // dalam APK dan dimuat langsung dari APK, jadi ukuran terpasang di HP
+  // tidak dobel (APK + .so hasil ekstrak). Idempotent: kalau atribut
+  // sudah ada, tidak ditambah lagi.
+  manifest = manifest.replace(
+    /(<application\b[^>]*?)(>)/,
+    (_match, openTag, closeTag) =>
+      /android:extractNativeLibs=/.test(openTag)
+        ? _match
+        : `${openTag} android:extractNativeLibs="false"${closeTag}`,
+  );
+
   if (manifest !== original) {
     writeFileSync(manifestPath, manifest);
   }

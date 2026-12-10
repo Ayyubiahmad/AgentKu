@@ -1,6 +1,6 @@
 [package]
 name = "agentku"
-version = "1.0.4"
+version = "1.0.5"
 edition = "2021"
 rust-version = "1.85"
 
@@ -63,3 +63,12 @@ tauri-runtime = "=2.12.3"
 webview2-com = "0.39"
 windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_System_Com", "Win32_System_Registry"] }
 wry = { version = "=0.57.2", default-features = false }
+
+# v1.0.5 — optimasi ukuran APK: build release jauh lebih kecil dari debug
+# (simbol debug dihapus, kode dioptimasi ukuran, LTO). Tanpa ini, .so Rust
+# hasil build debug membengkak sampai ~250 MB setelah APK diekstrak.
+[profile.release]
+strip = true
+opt-level = "s"
+lto = true
+codegen-units = 1
