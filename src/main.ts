@@ -1742,7 +1742,7 @@ function applyTheme() {
   const root = document.documentElement;
   root.dataset.theme = store.theme;
   const style = root.style;
-  const accentDefault: Record<ThemeId, string> = { pixel: "#5288c1", simpel: "#5288c1", teal: "#5288c1", kertas: "#5288c1" };
+  const accentDefault: Record<ThemeId, string> = { pixel: "#7c5cd6", simpel: "#7c5cd6", teal: "#7c5cd6", kertas: "#7c5cd6" };
   const accent = store.accent === "auto" ? accentDefault[store.theme] : store.accent;
   style.setProperty("--accent", accent);
   style.setProperty("--on-accent", luminance(accent) > 0.62 ? "#14181f" : "#ffffff");
@@ -3581,8 +3581,8 @@ function bindMembers() {
 function themePreview(t: ThemeId): string {
   const conf: Record<ThemeId, { bg: string; bar: string; mine: string }> = {
     pixel: { bg: "#f5efe6", bar: "#a7c7ef", mine: "#2f6fde" },
-    simpel: { bg: "#121212", bar: "#2e2e2e", mine: "#5288c1" },
-    teal: { bg: "#121212", bar: "#2e2e2e", mine: "#5288c1" },
+    simpel: { bg: "#121212", bar: "#2e2e2e", mine: "#7c5cd6" },
+    teal: { bg: "#121212", bar: "#2e2e2e", mine: "#7c5cd6" },
     kertas: { bg: "#fff7e8", bar: "#ffd166", mine: "#ff7a59" },
   };
   const c = conf[t];

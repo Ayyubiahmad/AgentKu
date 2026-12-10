@@ -5,10 +5,10 @@
   --text: #ffffff;
   --muted: #9aa8b5;
   --border: #2e2e2e;
-  --accent: #5288c1;
+  --accent: #7c5cd6;
   --on-accent: #ffffff;
   --bubble-other: #1e1e1e;
-  --bubble-mine: #5288c1;
+  --bubble-mine: #7c5cd6;
   --chat-bg: #121212;
   --chip-dark: #ffffff;
   --chip-dark-text: #121212;
@@ -19,14 +19,14 @@
 [data-theme="pixel"] {
   --bg: #f5efe6; --surface: #fffdf8; --surface-2: #f1e9da;
   --text: #0f172a; --muted: #7a7264; --border: #e8dfce;
-  --bubble-other: #ffffff; --bubble-mine: #dcebfb; --chat-bg: #f5efe6;
+  --bubble-other: #ffffff; --bubble-mine: #e4dcfb; --chat-bg: #f5efe6;
   --chip-dark: #0f172a; --chip-dark-text: #f5efe6;
   --shadow: 0 1px 3px rgba(15,23,42,.07), 0 4px 14px rgba(15,23,42,.05);
 }
 [data-theme="simpel"] {
   --bg: #121212; --surface: #1e1e1e; --surface-2: #262626;
   --text: #ffffff; --muted: #9aa8b5; --border: #2e2e2e;
-  --bubble-other: #1e1e1e; --bubble-mine: #5288c1; --chat-bg: #121212;
+  --bubble-other: #1e1e1e; --bubble-mine: #7c5cd6; --chat-bg: #121212;
   --chip-dark: #ffffff; --chip-dark-text: #121212;
   --shadow: 0 1px 3px rgba(0,0,0,.5);
 }
@@ -34,7 +34,7 @@
   --bg: #121212;
   --surface: #1e1e1e; --surface-2: #262626;
   --text: #ffffff; --muted: #9aa8b5; --border: #2e2e2e;
-  --bubble-other: #1e1e1e; --bubble-mine: #5288c1;
+  --bubble-other: #1e1e1e; --bubble-mine: #7c5cd6;
   --chat-bg: #121212;
   --chip-dark: #ffffff; --chip-dark-text: #121212;
   --shadow: 0 1px 3px rgba(0,0,0,.5);
@@ -42,7 +42,7 @@
 [data-theme="kertas"] {
   --bg: #fff7e8; --surface: #ffffff; --surface-2: #fff1d6;
   --text: #33261a; --muted: #8a7a66; --border: #f0e2c8;
-  --bubble-other: #ffffff; --bubble-mine: #ffe3d6; --chat-bg: #fff7e8;
+  --bubble-other: #ffffff; --bubble-mine: #e4dcfb; --chat-bg: #fff7e8;
   --chip-dark: #33261a; --chip-dark-text: #fff7e8;
   --shadow: 0 1px 3px rgba(51,38,26,.07), 0 4px 14px rgba(51,38,26,.05);
 }
@@ -545,16 +545,16 @@ html.kb-open .tabbar { display: none; }
 [data-theme="teal"] .card, [data-theme="teal"] .set-card, [data-theme="teal"] .set-menu, [data-theme="teal"] .sheet, [data-theme="teal"] .tabbar, [data-theme="teal"] .room-head, [data-theme="teal"] .contact-card, [data-theme="teal"] .contact-summary, [data-theme="teal"] .ctx-menu, [data-theme="teal"] .composer textarea, [data-theme="teal"] .plus-btn, [data-theme="teal"] .mic-btn {
   backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
 }
-[data-theme="teal"] .btn { background: #5288c1; color: #ffffff; border-radius: 999px; }
+[data-theme="teal"] .btn { background: var(--accent); color: #ffffff; border-radius: 999px; }
 [data-theme="teal"] .btn.ghost { background: rgba(255,255,255,.08); color: #fff; border-color: #2e2e2e; }
-[data-theme="teal"] .send-btn { background: #5288c1; color: #ffffff; }
+[data-theme="teal"] .send-btn { background: var(--accent); color: #ffffff; }
 [data-theme="teal"] .tab.active { background: #262626; color: #ffffff; }
 [data-theme="teal"] .bubble { border: 1px solid rgba(255,255,255,.13); }
 [data-theme="teal"] .msg-row.mine .bubble { color: #fff; }
 [data-theme="teal"] .msg-row.mine .bubble .meta { color: rgba(255,255,255,.78); }
 .btn.pill-white { border-radius: 999px; }
 .btn.pill-white-ghost { border-radius: 999px; }
-[data-theme="teal"] .btn.pill-white { background: #5288c1; color: #ffffff; }
+[data-theme="teal"] .btn.pill-white { background: var(--accent); color: #ffffff; }
 [data-theme="teal"] .btn.pill-white-ghost { background: rgba(255,255,255,.1); color: #fff; }
 
 .contact-summary { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); padding: 9px 14px; margin: 2px 0 12px; font-weight: 800; font-size: 12.5px; text-align: center; }
@@ -610,7 +610,7 @@ html.kb-open .tabbar { display: none; }
 
 .voice-bubble { display: flex; align-items: center; gap: 9px; min-width: 205px; max-width: 100%; padding: 3px 0; }
 .voice-play { width: 38px; height: 38px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); }
-[data-theme="teal"] .voice-play { background: #5288c1; color: #ffffff; }
+[data-theme="teal"] .voice-play { background: var(--accent); color: #ffffff; }
 .voice-main { flex: 1; min-width: 0; }
 .voice-wave { position: relative; display: flex; align-items: center; gap: 2px; height: 22px; overflow: hidden; cursor: pointer; }
 .voice-wave i { width: 3px; border-radius: 2px; background: currentColor; opacity: .42; flex: none; }
