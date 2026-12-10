@@ -1,7 +1,7 @@
 export type ProviderId = string;
 export type AuthState = "unknown" | "authenticated" | "logged_out";
 export type ThemeMode = "system" | "light" | "dark";
-export type AppStyle = "simpel" | "pixel" | "teal" | "kertas";
+export type AppStyle = "terang" | "gelap"; // v1.0.3: hanya Terang/Gelap ala WhatsApp
 
 export interface AccountKey {
   providerId: ProviderId;

@@ -25,7 +25,7 @@ import type {
 } from "./types";
 
 // ---------- local store ----------
-type ThemeId = "pixel" | "simpel" | "teal" | "kertas";
+type ThemeId = "terang" | "gelap"; // v1.0.3: hanya Terang/Gelap ala WhatsApp
 type SlotStatus = "tayang" | "terjadwal" | "siap";
 interface Slot { id: string; time: string; title: string; status: SlotStatus }
 interface SchedMsg { id: string; text: string; time: string; days: number[]; groupId: string; lastSentDate?: string }
@@ -70,7 +70,7 @@ const LS_KEY = "agentku.v1";
 function loadStore(): LocalStore {
   const base: LocalStore = {
     ownerName: "Paksu",
-    theme: "simpel",
+    theme: "gelap",
     lang: "id",
     accent: "auto",
     bubbleMine: "auto",
@@ -106,10 +106,16 @@ function loadStore(): LocalStore {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) {
       const merged = { ...base, ...(JSON.parse(raw) as Partial<LocalStore>) };
+      // Migrasi tema v1.0.3 (ala WhatsApp: hanya Terang/Gelap): tema
+      // terang lama (pixel/kertas, legacy biru/putih) -> "terang", tema
+      // gelap lama (simpel/teal, legacy hitam/abu) -> "gelap".
       const oldTheme = merged.theme as string;
-      const themeMap: Record<string, ThemeId> = { biru: "pixel", putih: "kertas", hitam: "simpel", abu: "simpel" };
+      const themeMap: Record<string, ThemeId> = { biru: "terang", putih: "terang", hitam: "gelap", abu: "gelap", pixel: "terang", kertas: "terang", teal: "gelap", simpel: "gelap" };
       if (oldTheme in themeMap) merged.theme = themeMap[oldTheme];
-      if (!["pixel", "simpel", "teal", "kertas"].includes(merged.theme)) merged.theme = "simpel";
+      if (!["terang", "gelap"].includes(merged.theme)) merged.theme = "gelap";
+      // Warna sendiri dihapus dari UI v1.0.3 (warna ikut tema), jadi
+      // kembalikan ke "auto" supaya tidak ada warna custom yang nyangkut.
+      merged.accent = "auto"; merged.bubbleMine = "auto"; merged.chatBg = "auto";
       if (!["id", "en", "zh", "ja", "ko", "ar", "hi", "es", "fr", "de", "pt", "ru"].includes(merged.lang)) merged.lang = "id";
       if (!["kecil", "sedang", "besar"].includes(merged.fontScale)) merged.fontScale = "sedang";
       if (!["bawaan", "serif", "mono", "ringkas"].includes(merged.fontFamily)) merged.fontFamily = "bawaan";
@@ -852,9 +858,6 @@ let pinSetupFirst = "";
 const params = new URLSearchParams(location.search);
 const MEMBER_COLORS = ["#1d9e75", "#e07b39", "#7c5cd6", "#0e7c86", "#d64f8b", "#3b7dd8", "#b8860b", "#5b8c5a"];
 const GROUP_COLORS = ["#2f7cf6", "#14b8a6", "#e5484d", "#8b5cf6", "#f59e0b", "#22a55b", "#ec4899"];
-const ACCENTS = ["auto", "#14181f", "#8a94a6", "#e5484d", "#f0762b", "#f5b301", "#22a55b", "#14b8a6", "#2f7cf6", "#7c5cd6", "#d64f8b"];
-const BUBBLES = ["auto", "#d9e8fd", "#d7f0e2", "#fde8d7", "#f6d9e8", "#e4dcfb", "#d3f2f0", "#fde68a", "#2f7cf6", "#22a55b", "#7c5cd6"];
-const CHATBGS = ["auto", "#eef2f7", "#ffffff", "#fdf6ec", "#eef7ee", "#f7eef5", "#e8f4f8", "#14181f", "#1c1f26"];
 const TZ_CHIPS = ["", "Asia/Jakarta", "America/New_York", "America/Los_Angeles", "Europe/London", "Asia/Tokyo", "Asia/Singapore", "Asia/Shanghai", "UTC"];
 function tzFromExit(res: ProxyTestResult): string | null {
   const tz = (res.exitTimezone ?? "").trim();
@@ -1742,7 +1745,7 @@ function applyTheme() {
   const root = document.documentElement;
   root.dataset.theme = store.theme;
   const style = root.style;
-  const accentDefault: Record<ThemeId, string> = { pixel: "#5288c1", simpel: "#5288c1", teal: "#5288c1", kertas: "#5288c1" };
+  const accentDefault: Record<ThemeId, string> = { terang: "#5288c1", gelap: "#5288c1" };
   const accent = store.accent === "auto" ? accentDefault[store.theme] : store.accent;
   style.setProperty("--accent", accent);
   style.setProperty("--on-accent", luminance(accent) > 0.62 ? "#14181f" : "#ffffff");
@@ -2103,13 +2106,6 @@ function typingMembers(r: RoomRef): string[] {
   }
   return names;
 }
-const WALLPAPER_BUILTINS: { id: string; label: string; css: string }[] = [
-  { id: "senja", label: "Senja", css: "linear-gradient(160deg,#fde8d7 0%,#f7c8a0 45%,#e88ca0 100%)" },
-  { id: "langit", label: "Langit", css: "linear-gradient(165deg,#dff3ff 0%,#a8d8f8 55%,#7fb8e8 100%)" },
-  { id: "daun", label: "Daun", css: "linear-gradient(160deg,#e6f7e3 0%,#b5e3b0 55%,#7cc47f 100%)" },
-  { id: "malam", label: "Malam", css: "linear-gradient(165deg,#232733 0%,#2b2154 60%,#123b5c 100%)" },
-  { id: "permen", label: "Permen", css: "linear-gradient(160deg,#ffe3f1 0%,#ffd6e8 40%,#c8e6ff 100%)" },
-];
 function wallpaperCssValue(wp: string): string {
   return wp.startsWith("css:") ? wp.slice(4) : `url(${wp})`;
 }
@@ -3579,21 +3575,13 @@ function bindMembers() {
 
 // ---------- settings ----------
 function themePreview(t: ThemeId): string {
+  // v1.0.3: hanya Terang (ala WhatsApp) dan Gelap (Gelap Modern).
   const conf: Record<ThemeId, { bg: string; bar: string; mine: string }> = {
-    pixel: { bg: "#f5efe6", bar: "#a7c7ef", mine: "#2f6fde" },
-    simpel: { bg: "#121212", bar: "#2e2e2e", mine: "#5288c1" },
-    teal: { bg: "#121212", bar: "#2e2e2e", mine: "#5288c1" },
-    kertas: { bg: "#fff7e8", bar: "#ffd166", mine: "#ff7a59" },
+    terang: { bg: "#efeae2", bar: "#ffffff", mine: "#d9fdd3" },
+    gelap: { bg: "#121212", bar: "#2e2e2e", mine: "#5288c1" },
   };
   const c = conf[t];
   return `<div class="theme-prev" style="background:${c.bg}"><i style="background:${c.bar}"></i><i style="background:${c.bar}"></i><i style="background:${c.mine}"></i></div>`;
-}
-function paletteHtml(kind: "accent" | "bubble" | "chatbg", values: string[], current: string): string {
-  return `<div class="palette">${values.map((v) => {
-    const label = v === "auto" ? "Auto" : "";
-    const bg = v === "auto" ? "var(--surface)" : v;
-    return `<button class="swatch ${current === v ? "on" : ""}" data-palette="${kind}|${v}" style="background:${bg}" title="${v}">${label}</button>`;
-  }).join("")}</div>`;
 }
 function settingsMenuRow(page: SettingsPage, ic: IconName, name: string, sub: string): string {
   return `<button class="set-menu-row" data-settings-page="${page}">
@@ -3609,11 +3597,10 @@ function renderSettings(): string {
   const tokenKey = store.tokenAccountKey && accounts.some((a) => keyOf(a) === store.tokenAccountKey)
     ? store.tokenAccountKey : (accounts[0] ? keyOf(accounts[0]) : null);
   const tokenAcc = tokenKey ? accounts.find((a) => keyOf(a) === tokenKey) : undefined;
+  // v1.0.3: tema hanya Terang dan Gelap, ala WhatsApp.
   const themes: { id: ThemeId; label: string }[] = [
-    { id: "pixel", label: "Pixel Pastel" }, { id: "simpel", label: "Simpel" },
-    { id: "teal", label: "Teal Violet" }, { id: "kertas", label: "Kertas Ceria" },
+    { id: "terang", label: "Terang" }, { id: "gelap", label: "Gelap" },
   ];
-  const previewAcc = accounts[0];
   const schedList = store.schedMsgs.map((s) => {
     const g = groupById(s.groupId);
     return `<div class="set-row"><div class="lbl">“${esc(s.text)}” · ${esc(s.time.replace(":", "."))}<small>${s.days.length === 7 ? "tiap hari" : s.days.map((d) => ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][d]).join(", ")} · ke ${esc(g?.name ?? "grup")}</small></div>
@@ -3622,7 +3609,7 @@ function renderSettings(): string {
   }).join("");
 
   if (settingsPage === null) {
-    const themeLabel = themes.find((t) => t.id === store.theme)?.label ?? "Simpel";
+    const themeLabel = themes.find((t) => t.id === store.theme)?.label ?? "Gelap";
     const iconLabel = APP_ICONS.find((i) => i.id === store.appIcon)?.label ?? "Gerbang";
     const langLabel = LANGS.find((l) => l.id === store.lang)?.label ?? "Bahasa Indonesia";
     return `
@@ -3733,23 +3720,6 @@ function renderSettings(): string {
       <div class="theme-grid">${themes.map((t) => `<button class="theme-opt ${store.theme === t.id ? "on" : ""}" data-theme-set="${t.id}">${themePreview(t.id)}${t.label}</button>`).join("")}</div>
     </div>
     <div class="set-card">
-      <h3>Warna</h3><div class="desc">Pilih warna sendiri. Warna tulisan otomatis hitam/putih supaya tetap terbaca.</div>
-      <div class="mini-preview">
-        <div class="mp-name" style="color:${colorFor(previewAcc?.uuid ?? "x", MEMBER_COLORS)}">${esc(previewAcc?.alias ?? "Muse")}</div>
-        <div class="mp-typing">sedang mengetik...</div>
-        <div class="mp-b">Video sudah siap, tinggal QC</div>
-        <div class="mp-b mp-mine"><div class="mp-q">${esc(previewAcc?.alias ?? "Muse")}: Video sudah siap...</div>Mantap, kirim file-nya ya</div>
-        <div class="mp-comp"><span class="fake-in">Ketik pesan...</span><span class="fake-send">➤</span></div>
-      </div>
-      <div style="font-weight:800;font-size:12.5px">Warna aksen (tombol, ikon, garis kutipan) · ikut tema</div>
-      ${paletteHtml("accent", ACCENTS, store.accent)}
-      <div style="font-weight:800;font-size:12.5px">Gelembung pesanku</div>
-      ${paletteHtml("bubble", BUBBLES, store.bubbleMine)}
-      <div style="font-weight:800;font-size:12.5px">Latar chat</div>
-      ${paletteHtml("chatbg", CHATBGS, store.chatBg)}
-      <button class="btn ghost block" id="btn-reset-putih">Reset ke Pixel Pastel</button>
-    </div>
-    <div class="set-card">
       <h3>Ubah font</h3><div class="desc">Jenis huruf di seluruh aplikasi.</div>
       <div class="font-opt-row">${fonts.map((f) => `<button class="font-row ${store.fontFamily === f.id ? "on" : ""}" data-fontfamily-set="${f.id}" style="font-family:${f.stack}"><span>${f.label}</span><span class="sample">${f.sample}</span>${store.fontFamily === f.id ? "<span>✓</span>" : ""}</button>`).join("")}</div>
     </div>
@@ -3762,12 +3732,8 @@ function renderSettings(): string {
       </div>
     </div>
     <div class="set-card">
-      <h3>Wallpaper chat</h3><div class="desc">Latar layar chat untuk semua ruang. Pilih wallpaper bawaan atau foto dari galeri. Wallpaper khusus per ruang bisa diatur dari menu ruang (⋯).</div>
+      <h3>Wallpaper chat</h3><div class="desc">Latar layar chat untuk semua ruang. Pilih foto dari galeri. Wallpaper khusus per ruang bisa diatur dari menu ruang (⋯).</div>
       ${store.wallpaperGlobal ? `<div class="wp-prev" style="background-image:${wallpaperCssValue(store.wallpaperGlobal)}"></div>` : ""}
-      <div class="wp-grid">
-        <button class="wp-opt ${!store.wallpaperGlobal ? "on" : ""}" data-wp-builtin=""><span class="wp-swatch" style="background:var(--chat-bg)"></span>Bawaan tema</button>
-        ${WALLPAPER_BUILTINS.map((w) => `<button class="wp-opt ${store.wallpaperGlobal === "css:" + w.css ? "on" : ""}" data-wp-builtin="${esc(w.css)}"><span class="wp-swatch" style="background:${w.css}"></span>${w.label}</button>`).join("")}
-      </div>
       <div class="btn-row" style="margin-top:10px"><button class="btn ghost" id="btn-wallpaper-global">${icon("image", store.theme)} Foto dari galeri</button>
       ${store.wallpaperGlobal ? `<button class="btn ghost" id="btn-wallpaper-global-del">Kembalikan ke bawaan</button>` : ""}</div>
     </div>
@@ -4269,13 +4235,6 @@ function bindSettings() {
   }));
   $("#btn-wallpaper-global")?.addEventListener("click", () => { void pickWallpaper("global"); });
   $("#btn-wallpaper-global-del")?.addEventListener("click", () => { if (setWallpaper("global", null)) { toast(T("Wallpaper dikembalikan ke bawaan.")); render(); } });
-  document.querySelectorAll<HTMLElement>("[data-wp-builtin]").forEach((el) => el.addEventListener("click", () => {
-    const css = el.dataset.wpBuiltin ?? "";
-    if (setWallpaper("global", css ? `css:${css}` : null)) {
-      toast(css ? T("Wallpaper dipasang.") : T("Wallpaper dikembalikan ke bawaan."));
-      render();
-    }
-  }));
   $("#sw-biometric")?.addEventListener("click", async () => {
     if (!store.biometric) {
       if (!store.pinHash) { toast(T("Aktifkan PIN dulu untuk memakai sidik jari.")); return; }
@@ -4295,12 +4254,6 @@ function bindSettings() {
   $("#btn-vpn-settings")?.addEventListener("click", () => { void call("open_vpn_settings"); });
   document.querySelectorAll<HTMLElement>("[data-vpn-open]").forEach((el) => el.addEventListener("click", () => { void call("open_vpn_app", { packageName: el.dataset.vpnOpen }); }));
   $("#btn-backup-restore")?.addEventListener("click", () => { modal = { kind: "backupRestore" }; render(); });
-  document.querySelectorAll<HTMLElement>("[data-palette]").forEach((el) => el.addEventListener("click", () => {
-    const [kind, v] = (el.dataset.palette as string).split("|");
-    if (kind === "accent") store.accent = v; else if (kind === "bubble") store.bubbleMine = v; else store.chatBg = v;
-    saveStore(); render();
-  }));
-  $("#btn-reset-putih")?.addEventListener("click", () => { store.theme = "pixel"; store.accent = "auto"; store.bubbleMine = "auto"; store.chatBg = "auto"; saveStore(); render(); });
   document.querySelectorAll<HTMLElement>("[data-token-acc]").forEach((el) => el.addEventListener("click", () => { store.tokenAccountKey = el.dataset.tokenAcc as string; saveStore(); render(); }));
   $("#token-input")?.addEventListener("input", (e) => { tokenDraft = (e.target as HTMLTextAreaElement).value; });
   $("#btn-token-save")?.addEventListener("click", async () => {
@@ -4661,10 +4614,6 @@ function renderModal(): string {
     case "wallpaperPick": {
       const cur = store.wallpaperRooms[m.target];
       return sheet("Wallpaper ruang ini", `
-        <div class="wp-grid">
-          <button class="wp-opt ${!cur ? "on" : ""}" data-wp-room=""><span class="wp-swatch" style="background:var(--chat-bg)"></span>Ikuti umum</button>
-          ${WALLPAPER_BUILTINS.map((w) => `<button class="wp-opt ${cur === "css:" + w.css ? "on" : ""}" data-wp-room="${esc(w.css)}"><span class="wp-swatch" style="background:${w.css}"></span>${w.label}</button>`).join("")}
-        </div>
         <div class="btn-row" style="margin-top:10px"><button class="btn ghost" id="btn-wp-room-galeri">${icon("image", store.theme)} Foto dari galeri</button>
         ${cur ? `<button class="btn ghost" id="btn-wp-room-del">Kembalikan ke bawaan</button>` : ""}</div>`);
     }
@@ -5153,14 +5102,6 @@ function bindModal() {
     $("#btn-bg-open")?.addEventListener("click", async () => { await call("open_app_settings"); modal = { kind: "none" }; render(); });
   }
   if (m.kind === "wallpaperPick") {
-    document.querySelectorAll<HTMLElement>("[data-wp-room]").forEach((el) => el.addEventListener("click", () => {
-      const css = el.dataset.wpRoom ?? "";
-      if (setWallpaper(m.target, css ? `css:${css}` : null)) {
-        toast(css ? T("Wallpaper dipasang.") : T("Wallpaper dikembalikan ke bawaan."));
-      }
-      modal = { kind: "none" };
-      render();
-    }));
     $("#btn-wp-room-galeri")?.addEventListener("click", () => { modal = { kind: "none" }; render(); void pickWallpaper(m.target); });
     $("#btn-wp-room-del")?.addEventListener("click", () => { if (setWallpaper(m.target, null)) toast(T("Wallpaper dikembalikan ke bawaan.")); modal = { kind: "none" }; render(); });
   }
@@ -5445,7 +5386,7 @@ async function initInner() {
     const pg = params.get("page");
     if (pg === "profil" || pg === "jaringan" || pg === "tema" || pg === "keamanan" || pg === "notifikasi" || pg === "bahasa" || pg === "tentang") { tab = "pengaturan"; settingsPage = pg; }
     const theme = params.get("theme");
-    if (theme === "pixel" || theme === "simpel" || theme === "teal" || theme === "kertas") store.theme = theme;
+    if (theme === "terang" || theme === "gelap") store.theme = theme;
     const langP = params.get("lang");
     if (langP && ["id", "en", "zh", "ja", "ko", "ar", "hi", "es", "fr", "de", "pt", "ru"].includes(langP)) store.lang = langP as LangId;
     const rm = params.get("room");
