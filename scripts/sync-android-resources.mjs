@@ -1,4 +1,4 @@
-import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const source = new URL("../src-tauri/icons/android/", import.meta.url);
 const destination = new URL("../src-tauri/gen/android/app/src/main/res/", import.meta.url);
@@ -7,6 +7,45 @@ const { productName } = JSON.parse(readFileSync(configPath, "utf8"));
 const appLabel = productName.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 cpSync(source, destination, { recursive: true });
+console.log("[sync-android-resources] salin src-tauri/icons/android/ -> gen/android res/ selesai");
+
+// ---------------------------------------------------------------------------
+// Bersihkan file ikon lama dari hasil salinan (bukan dari repo: file lama
+// tidak bisa dihapus lewat API GitHub, jadi dibersihkan di sini supaya
+// tidak ikut masuk APK).
+// - Alias lama mahkota/gerbang/bulan/senja sudah tidak dipakai sejak v1.0.7.
+// - Ikon dasar + alias baru hanya disediakan di xxxhdpi; Android otomatis
+//   memakai (dan mengecilkan) xxxhdpi untuk densitas yang lebih rendah,
+//   jadi file densitas lain dihapus supaya tidak ada ikon lama yang nyasar.
+// - ic_launcher_monochrome.png dihapus: tidak ada lagi adaptive XML yang
+//   memakainya (ikon chibi tidak punya varian monochrome).
+// ---------------------------------------------------------------------------
+const RETIRED_ICON_IDS = ["mahkota", "gerbang", "bulan", "senja"];
+const DENSITIES = ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"];
+const retiredFiles = [];
+for (const d of DENSITIES) {
+  for (const id of RETIRED_ICON_IDS) {
+    retiredFiles.push(`mipmap-${d}/ic_launcher_${id}.png`);
+    retiredFiles.push(`mipmap-${d}/ic_launcher_${id}_foreground.png`);
+  }
+  retiredFiles.push(`mipmap-${d}/ic_launcher_monochrome.png`);
+  if (d !== "xxxhdpi") {
+    retiredFiles.push(`mipmap-${d}/ic_launcher.png`);
+    retiredFiles.push(`mipmap-${d}/ic_launcher_foreground.png`);
+    retiredFiles.push(`mipmap-${d}/ic_launcher_round.png`);
+  }
+}
+for (const id of RETIRED_ICON_IDS) {
+  retiredFiles.push(`mipmap-anydpi-v26/ic_launcher_${id}.xml`);
+}
+let removedCount = 0;
+for (const rel of retiredFiles) {
+  try {
+    rmSync(new URL(rel, destination), { force: true });
+    removedCount++;
+  } catch { /* abaikan */ }
+}
+console.log(`[sync-android-resources] bersih-bersih: ${removedCount} file ikon lama dihapus dari res/`);
 
 const stringsPath = new URL("values/strings.xml", destination);
 const strings = readFileSync(stringsPath, "utf8");
@@ -24,7 +63,7 @@ if (updatedStrings !== strings) {
 // ---------------------------------------------------------------------------
 // Kode Kotlin (AccountSessionPlugin.kt, setAppIcon) mengganti ikon launcher
 // dengan mengaktifkan/menonaktifkan komponen
-//   com.ayyubi.agentku.IconMahkota / IconGerbang / IconBulan / IconSenja
+//   com.ayyubi.agentku.IconChibi / IconLuno / IconBara / IconRimba
 // lewat PackageManager.setComponentEnabledSetting().
 // Komponen itu TIDAK ADA di AndroidManifest.xml yang dibuat Tauri
 // (gen/android dibuat ulang di CI dan tidak ada di repo), sehingga
@@ -32,21 +71,23 @@ if (updatedStrings !== strings) {
 //
 // Perbaikan: tambahkan keempat <activity-alias> ke manifest hasil generate
 // setiap kali build Android berjalan (script ini sudah dijalankan sebelum
-// build lewat tauri.android.conf.json). Ikon default adalah Gerbang, jadi
-// alias Gerbang yang aktif, tiga lainnya nonaktif. Intent-filter LAUNCHER
+// build lewat tauri.android.conf.json). Ikon default adalah Chibi, jadi
+// alias Chibi yang aktif, tiga lainnya nonaktif. Intent-filter LAUNCHER
 // dipindah dari MainActivity ke alias-alias itu, supaya launcher hanya
 // menampilkan satu ikon (ikon alias yang aktif), bukan dua.
 // Idempotent: kalau alias sudah ada di manifest, tidak ditambah lagi.
+// (v1.0.7: alias lama Mahkota/Gerbang/Bulan/Senja diganti Chibi/Luno/Bara/
+// Rimba; file PNG/XML lama dibersihkan dari res/ di atas.)
 const manifestPath = new URL(
   "../src-tauri/gen/android/app/src/main/AndroidManifest.xml",
   import.meta.url,
 );
 
 const APP_ICON_ALIASES = [
-  { id: "mahkota", alias: "IconMahkota", enabled: false },
-  { id: "gerbang", alias: "IconGerbang", enabled: true },
-  { id: "bulan", alias: "IconBulan", enabled: false },
-  { id: "senja", alias: "IconSenja", enabled: false },
+  { id: "chibi", alias: "IconChibi", enabled: true },
+  { id: "luno", alias: "IconLuno", enabled: false },
+  { id: "bara", alias: "IconBara", enabled: false },
+  { id: "rimba", alias: "IconRimba", enabled: false },
 ];
 
 function aliasXml({ id, alias, enabled }) {
@@ -103,5 +144,10 @@ if (existsSync(manifestPath)) {
 
   if (manifest !== original) {
     writeFileSync(manifestPath, manifest);
+    console.log("[sync-android-resources] manifest: alias ikon + extractNativeLibs=false diterapkan");
+  } else {
+    console.log("[sync-android-resources] manifest: sudah sesuai, tidak ada perubahan");
   }
+} else {
+  console.log("[sync-android-resources] manifest tidak ditemukan, lewati patch manifest");
 }

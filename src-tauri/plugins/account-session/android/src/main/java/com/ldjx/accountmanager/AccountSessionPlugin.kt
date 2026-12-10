@@ -92,10 +92,10 @@ class DecodePhotoArgs {
 }
 
 internal val APP_ICON_ALIASES = linkedMapOf(
-    "mahkota" to "IconMahkota",
-    "gerbang" to "IconGerbang",
-    "bulan" to "IconBulan",
-    "senja" to "IconSenja",
+    "chibi" to "IconChibi",
+    "luno" to "IconLuno",
+    "bara" to "IconBara",
+    "rimba" to "IconRimba",
 )
 
 @InvokeArg
@@ -536,11 +536,11 @@ class AccountSessionPlugin(private val activity: Activity) : Plugin(activity) {
             try {
                 val pm = activity.packageManager
                 val pkg = activity.packageName
-                var current = "mahkota"
+                var current = "chibi"
                 for ((id, alias) in APP_ICON_ALIASES) {
                     val state = pm.getComponentEnabledSetting(ComponentName(pkg, "$pkg.$alias"))
                     val enabled = state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
-                        (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && id == "mahkota")
+                        (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && id == "chibi")
                     if (enabled) {
                         current = id
                         break

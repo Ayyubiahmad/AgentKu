@@ -5,4 +5,8 @@
     <color name="ic_launcher_gerbang_background">#121212</color>
     <color name="ic_launcher_mahkota_background">#121212</color>
     <color name="ic_launcher_senja_background">#121212</color>
+    <color name="ic_launcher_chibi_background">#121212</color>
+    <color name="ic_launcher_luno_background">#121212</color>
+    <color name="ic_launcher_bara_background">#121212</color>
+    <color name="ic_launcher_rimba_background">#121212</color>
 </resources>
