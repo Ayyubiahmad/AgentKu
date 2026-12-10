@@ -1,0 +1,12 @@
+{
+  "title": "Tentang AgentKu",
+  "subtitle": "Chat multi akun agent dalam satu ruang",
+  "version": "1.0.1",
+  "aboutText": "AgentKu adalah rebuild dari NexoraTalk (basis multi-agent-account-manager oleh ldjx7, berlisensi Apache-2.0). Dikembangkan oleh Ayyubi Ahmad.",
+  "lynkUrl": "",
+  "instagramUrl": "",
+  "telegramUrl": "",
+  "updatedAt": "2026-12-10",
+  "telegramProfileUrl": "",
+  "originUrl": "https://github.com/ldjx7/multi-agent-account-manager"
+}

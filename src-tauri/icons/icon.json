@@ -1,0 +1,5 @@
+{
+  "default": "../../src/assets/icon-gerbang.png",
+  "bg_color": "#121212",
+  "android_fg": "android-foreground.svg"
+}

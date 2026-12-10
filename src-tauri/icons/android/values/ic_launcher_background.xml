@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#121212</color>
+    <color name="ic_launcher_bulan_background">#121212</color>
+    <color name="ic_launcher_gerbang_background">#121212</color>
+    <color name="ic_launcher_senja_background">#121212</color>
+</resources>

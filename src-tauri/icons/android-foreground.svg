@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="672" viewBox="0 0 672 672">
+  <!-- AgentKu launcher foreground (vector sederhana dari ikon Gerbang Flow):
+       gerbang batu gelap + bulan sabit + bintang, di atas #121212.
+       Bukan lagi lubang kunci NexoraTalk. -->
+  <defs>
+    <linearGradient id="gate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4f5a"/><stop offset="1" stop-color="#2e323b"/>
+    </linearGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8f0ff"/><stop offset="1" stop-color="#9db8e8"/>
+    </linearGradient>
+  </defs>
+  <rect x="96" y="96" width="480" height="480" rx="96" fill="#121212"/>
+  <rect x="136" y="136" width="400" height="400" rx="72" fill="#1e1e1e"/>
+  <!-- gerbang batu -->
+  <rect x="196" y="300" width="52" height="180" rx="8" fill="url(#gate)"/>
+  <rect x="424" y="300" width="52" height="180" rx="8" fill="url(#gate)"/>
+  <rect x="176" y="272" width="320" height="48" rx="10" fill="url(#gate)"/>
+  <path d="M248 480 v-96 a88 88 0 0 1 176 0 v96 z" fill="#121212"/>
+  <path d="M264 480 v-80 a72 72 0 0 1 144 0 v80 z" fill="#0b0e14"/>
+  <!-- bulan sabit -->
+  <path d="M336 176 a52 52 0 1 0 0 104 a40 40 0 1 1 0 -104 z" fill="url(#moon)"/>
+  <!-- bintang -->
+  <circle cx="212" cy="220" r="7" fill="#5288c1"/>
+  <circle cx="452" cy="212" r="6" fill="#ffffff"/>
+  <circle cx="440" cy="420" r="5" fill="#5288c1"/>
+  <circle cx="224" cy="416" r="5" fill="#ffffff"/>
+</svg>
