@@ -852,8 +852,8 @@ let pinSetupFirst = "";
 const params = new URLSearchParams(location.search);
 const MEMBER_COLORS = ["#1d9e75", "#e07b39", "#7c5cd6", "#0e7c86", "#d64f8b", "#3b7dd8", "#b8860b", "#5b8c5a"];
 const GROUP_COLORS = ["#2f7cf6", "#14b8a6", "#e5484d", "#8b5cf6", "#f59e0b", "#22a55b", "#ec4899"];
-const ACCENTS = ["auto", "#14181f", "#8a94a6", "#e5484d", "#f0762b", "#f5b301", "#22a55b", "#14b8a6", "#2f7cf6", "#7c5cd6", "#d64f8b"];
-const BUBBLES = ["auto", "#d9e8fd", "#d7f0e2", "#fde8d7", "#f6d9e8", "#e4dcfb", "#d3f2f0", "#fde68a", "#2f7cf6", "#22a55b", "#7c5cd6"];
+const ACCENTS = ["auto", "#0174e9", "#ffffff", "#8e7054", "#2f7cf6", "#7c5cd6", "#e40883", "#c76a00", "#518401"];
+const BUBBLES = ["auto", "#0174e9", "#ffffff", "#8e7054", "#2f7cf6", "#7c5cd6", "#e40883", "#c76a00", "#518401"];
 const CHATBGS = ["auto", "#eef2f7", "#ffffff", "#fdf6ec", "#eef7ee", "#f7eef5", "#e8f4f8", "#14181f", "#1c1f26"];
 const TZ_CHIPS = ["", "Asia/Jakarta", "America/New_York", "America/Los_Angeles", "Europe/London", "Asia/Tokyo", "Asia/Singapore", "Asia/Shanghai", "UTC"];
 function tzFromExit(res: ProxyTestResult): string | null {
@@ -1742,7 +1742,7 @@ function applyTheme() {
   const root = document.documentElement;
   root.dataset.theme = store.theme;
   const style = root.style;
-  const accentDefault: Record<ThemeId, string> = { pixel: "#7c5cd6", simpel: "#7c5cd6", teal: "#7c5cd6", kertas: "#7c5cd6" };
+  const accentDefault: Record<ThemeId, string> = { pixel: "#5288c1", simpel: "#5288c1", teal: "#5288c1", kertas: "#5288c1" };
   const accent = store.accent === "auto" ? accentDefault[store.theme] : store.accent;
   style.setProperty("--accent", accent);
   style.setProperty("--on-accent", luminance(accent) > 0.62 ? "#14181f" : "#ffffff");
@@ -3581,8 +3581,8 @@ function bindMembers() {
 function themePreview(t: ThemeId): string {
   const conf: Record<ThemeId, { bg: string; bar: string; mine: string }> = {
     pixel: { bg: "#f5efe6", bar: "#a7c7ef", mine: "#2f6fde" },
-    simpel: { bg: "#121212", bar: "#2e2e2e", mine: "#7c5cd6" },
-    teal: { bg: "#121212", bar: "#2e2e2e", mine: "#7c5cd6" },
+    simpel: { bg: "#121212", bar: "#2e2e2e", mine: "#5288c1" },
+    teal: { bg: "#121212", bar: "#2e2e2e", mine: "#5288c1" },
     kertas: { bg: "#fff7e8", bar: "#ffd166", mine: "#ff7a59" },
   };
   const c = conf[t];
