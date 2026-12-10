@@ -128,6 +128,10 @@ a { color: var(--accent); }
   width: 46px; height: 46px; border-radius: 50%; flex: none; color: #fff;
   display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px;
 }
+/* Foto grup (v1.0.3): img pengganti kotak "#" di daftar chat, kepala ruang, dan info grup. */
+.group-av-img { width: 46px; height: 46px; border-radius: 50%; flex: none; object-fit: cover; background: var(--surface-2); }
+.group-av-img.big { width: 84px; height: 84px; border-radius: 26px; }
+.room-head .group-av-img { width: 38px; height: 38px; }
 
 .tabbar {
   position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));

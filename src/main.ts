@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { exit, onBackButtonPress } from "@tauri-apps/api/app";
 import "./styles.css";
 import iconMahkota from "./assets/icon-mahkota.png";
 import iconGerbang from "./assets/icon-gerbang.png";
@@ -51,6 +52,7 @@ interface LocalStore {
   pins: Record<string, string>;
   reactions: Record<string, Record<string, string>>;
   defaultGroupIds: string[];
+  deletedDefaultGroupNames: string[];
   notifiedSlots: Record<string, boolean>;
   tokenAccountKey: string | null;
   fontScale: "kecil" | "sedang" | "besar";
@@ -86,6 +88,7 @@ function loadStore(): LocalStore {
     pins: {},
     reactions: {},
     defaultGroupIds: [],
+    deletedDefaultGroupNames: [],
     notifiedSlots: {},
     tokenAccountKey: null,
     fontScale: "sedang",
@@ -319,7 +322,10 @@ const STR: Record<string, Partial<Record<LangId, string>>> = {
   "(Xiaomi/POCO: di menu Izin).": { en: "(Xiaomi/POCO: in the Permissions menu).", zh: "（小米/POCO：在权限菜单中）。", ja: "（Xiaomi/POCO：権限メニュー内）。", ko: "(Xiaomi/POCO: 권한 메뉴에서).", ar: "(Xiaomi/POCO: في قائمة الأذونات).", hi: "(Xiaomi/POCO: अनुमतियाँ मेनू में)।", es: "(Xiaomi/POCO: en el menú Permisos).", fr: "(Xiaomi/POCO : dans le menu Autorisations).", de: "(Xiaomi/POCO: im Menü Berechtigungen).", pt: "(Xiaomi/POCO: no menu Permissões).", ru: "(Xiaomi/POCO: в меню Разрешения)." },
   "Tentang AgentKu": { en: "About AgentKu", zh: "关于 AgentKu", ja: "AgentKu について", ko: "AgentKu 정보", ar: "حول AgentKu", hi: "AgentKu के बारे में", es: "Acerca de AgentKu", fr: "À propos de AgentKu", de: "Über AgentKu", pt: "Sobre o AgentKu", ru: "О AgentKu" },
   "Chat multi akun agent dalam satu ruang. AgentKu adalah rebuild dari NexoraTalk (basis multi-agent-account-manager, Apache-2.0). Kanal agent bersifat tidak resmi dan bisa berubah sewaktu-waktu; fallback WebView tersedia lewat halaman login akun.": { en: "Multi-account agent chat in one space. AgentKu is a rebuild of NexoraTalk (based on multi-agent-account-manager, Apache-2.0). The agent channel is unofficial and may change anytime; a WebView fallback is available via the account sign-in page.", zh: "在一个空间中进行多账号 agent 聊天。AgentKu 是 NexoraTalk 的重建版本（基于 multi-agent-account-manager，Apache-2.0）。agent 通道为非官方，可能随时变化；可通过账号登录页使用 WebView 备用方案。", ja: "1つの空間で複数アカウントの agent チャット。AgentKu は NexoraTalk の再構築版です（multi-agent-account-manager 基盤、Apache-2.0）。agent チャンネルは非公式でいつでも変わる可能性があります。アカウントのログインページから WebView フォールバックが使えます。", ko: "하나의 공간에서 다중 계정 agent 채팅. AgentKu는 NexoraTalk을 다시 만든 버전입니다 (multi-agent-account-manager 기반, Apache-2.0). agent 채널은 비공식이며 언제든 바뀔 수 있습니다. 계정 로그인 페이지에서 WebView 대체 수단을 사용할 수 있습니다.", ar: "محادثة agent متعددة الحسابات في مكان واحد. AgentKu نسخة أعيد بناؤها من NexoraTalk (مبنية على multi-agent-account-manager، Apache-2.0). قناة agent غير رسمية وقد تتغير في أي وقت؛ يتوفر بديل WebView عبر صفحة دخول الحساب.", hi: "एक ही स्थान में बहु-खाता agent चैट। AgentKu NexoraTalk का पुनर्निर्माण है (multi-agent-account-manager पर आधारित, Apache-2.0)। agent चैनल अनौपचारिक है और कभी भी बदल सकता है; खाता लॉगिन पृष्ठ से WebView विकल्प उपलब्ध है।", es: "Chat agent multicuenta en un solo espacio. AgentKu es una reconstrucción de NexoraTalk (basado en multi-agent-account-manager, Apache-2.0). El canal agent es no oficial y puede cambiar en cualquier momento; hay alternativa WebView en la página de acceso.", fr: "Chat agent multi-comptes en un seul espace. AgentKu est une reconstruction de NexoraTalk (basé sur multi-agent-account-manager, Apache-2.0). Le canal agent est non officiel et peut changer à tout moment ; un repli WebView est disponible via la page de connexion.", de: "Agent-Chat mit mehreren Konten in einem Raum. AgentKu ist ein Neuaufbau von NexoraTalk (basierend auf multi-agent-account-manager, Apache-2.0). Der Agent-Kanal ist inoffiziell und kann sich jederzeit ändern; ein WebView-Fallback ist über die Anmeldeseite verfügbar.", pt: "Bate-papo agent com várias contas num só espaço. AgentKu é uma reconstrução do NexoraTalk (baseado no multi-agent-account-manager, Apache-2.0). O canal agent é não oficial e pode mudar a qualquer momento; há alternativa WebView na página de login.", ru: "Чат agent с несколькими аккаунтами в одном пространстве. AgentKu — это перестройка NexoraTalk (на основе multi-agent-account-manager, Apache-2.0). Канал agent неофициальный и может измениться в любой момент; есть запасной WebView через страницу входа." },
-  "AgentKu versi 1.0.2": { en: "AgentKu version 1.0.2", zh: "AgentKu 版本 1.0.2", ja: "AgentKu バージョン 1.0.2", ko: "AgentKu 버전 1.0.2", ar: "AgentKu الإصدار 1.0.2", hi: "AgentKu संस्करण 1.0.2", es: "AgentKu versión 1.0.2", fr: "AgentKu version 1.0.2", de: "AgentKu Version 1.0.2", pt: "AgentKu versão 1.0.2", ru: "AgentKu версия 1.0.2" },
+  "AgentKu versi 1.0.3": { en: "AgentKu version 1.0.3", zh: "AgentKu 版本 1.0.3", ja: "AgentKu バージョン 1.0.3", ko: "AgentKu 버전 1.0.3", ar: "AgentKu الإصدار 1.0.3", hi: "AgentKu संस्करण 1.0.3", es: "AgentKu versión 1.0.3", fr: "AgentKu version 1.0.3", de: "AgentKu Version 1.0.3", pt: "AgentKu versão 1.0.3", ru: "AgentKu версия 1.0.3" },
+  "Tekan sekali lagi untuk keluar": { en: "Press back again to exit" },
+  "Foto grup diganti.": { en: "Group photo changed." },
+  "Foto grup dihapus.": { en: "Group photo removed." },
   "Dikembangkan oleh Ayyubi Ahmad": { en: "Developed by Ayyubi Ahmad", zh: "由 Ayyubi Ahmad 开发", ja: "Ayyubi Ahmad による開発", ko: "Ayyubi Ahmad 개발", ar: "طُوّر بواسطة Ayyubi Ahmad", hi: "Ayyubi Ahmad द्वारा विकसित", es: "Desarrollado por Ayyubi Ahmad", fr: "Développé par Ayyubi Ahmad", de: "Entwickelt von Ayyubi Ahmad", pt: "Desenvolvido por Ayyubi Ahmad", ru: "Разработано Ayyubi Ahmad" },
   "Tambah akun Muse": { en: "Add Muse account", zh: "添加 Muse 账号", ja: "Muse アカウントを追加", ko: "Muse 계정 추가", ar: "إضافة حساب Muse", hi: "Muse खाता जोड़ें", es: "Añadir cuenta Muse", fr: "Ajouter un compte Muse", de: "Muse-Konto hinzufügen", pt: "Adicionar conta Muse", ru: "Добавить аккаунт Muse" },
   "Kosongkan untuk memakai email login": { en: "Leave empty to use the login email", zh: "留空则使用登录邮箱", ja: "空欄でログイン用メールを使用", ko: "비워두면 로그인 이메일 사용", ar: "اتركه فارغًا لاستخدام بريد الدخول", hi: "लॉगिन ईमेल के लिए खाली छोड़ें", es: "Déjalo vacío para usar el correo de acceso", fr: "Laissez vide pour utiliser l'e-mail de connexion", de: "Leer lassen, um die Login-E-Mail zu nutzen", pt: "Deixe vazio para usar o e-mail de login", ru: "Оставьте пустым, чтобы использовать e-mail входа" },
@@ -490,7 +496,7 @@ const STR: Record<string, Partial<Record<LangId, string>>> = {
   "Kunci aplikasi mati": { en: "App lock off", zh: "应用锁已关闭", ja: "アプリロック無効", ko: "앱 잠금 꺼짐", ar: "قفل التطبيق متوقف", hi: "ऐप लॉक बंद", es: "Bloqueo desactivado", fr: "Verrouillage désactivé", de: "App-Sperre aus", pt: "Bloqueio desligado", ru: "Блокировка выключена" },
   "Notifikasi aktif": { en: "Notifications on", zh: "通知已开启", ja: "通知オン", ko: "알림 켜짐", ar: "الإشعارات مفعّلة", hi: "सूचनाएँ चालू", es: "Notificaciones activadas", fr: "Notifications activées", de: "Benachrichtigungen an", pt: "Notificações ligadas", ru: "Уведомления включены" },
   "Notifikasi mati": { en: "Notifications off", zh: "通知已关闭", ja: "通知オフ", ko: "알림 꺼짐", ar: "الإشعارات متوقفة", hi: "सूचनाएँ बंद", es: "Notificaciones desactivadas", fr: "Notifications désactivées", de: "Benachrichtigungen aus", pt: "Notificações desligadas", ru: "Уведомления выключены" },
-  "Versi 1.0.2 · Cadangan": { en: "Version 1.0.2 · Backup", zh: "版本 1.0.2 · 备份", ja: "バージョン 1.0.2 · バックアップ", ko: "버전 1.0.2 · 백업", ar: "الإصدار 1.0.2 · النسخ الاحتياطي", hi: "संस्करण 1.0.2 · बैकअप", es: "Versión 1.0.2 · Copia", fr: "Version 1.0.2 · Sauvegarde", de: "Version 1.0.2 · Sicherung", pt: "Versão 1.0.2 · Backup", ru: "Версия 1.0.2 · Резервная копия" },
+  "Versi 1.0.3 · Cadangan": { en: "Version 1.0.3 · Backup", zh: "版本 1.0.3 · 备份", ja: "バージョン 1.0.3 · バックアップ", ko: "버전 1.0.3 · 백업", ar: "الإصدار 1.0.3 · النسخ الاحتياطي", hi: "संस्करण 1.0.3 · बैकअप", es: "Versión 1.0.3 · Copia", fr: "Version 1.0.3 · Sauvegarde", de: "Version 1.0.3 · Sicherung", pt: "Versão 1.0.3 · Backup", ru: "Версия 1.0.3 · Резервная копия" },
   "Ikon": { en: "Icon", zh: "图标", ja: "アイコン", ko: "아이콘", ar: "الأيقونة", hi: "आइकन", es: "Icono", fr: "Icône", de: "Symbol", pt: "Ícone", ru: "Значок" },
   "Ganti foto": { en: "Change photo", zh: "更换照片", ja: "写真を変更", ko: "사진 변경", ar: "تغيير الصورة", hi: "फोटो बदलें", es: "Cambiar foto", fr: "Changer la photo", de: "Foto ändern", pt: "Trocar foto", ru: "Сменить фото" },
   "Hapus foto": { en: "Remove photo", zh: "删除照片", ja: "写真を削除", ko: "사진 삭제", ar: "حذف الصورة", hi: "फोटो हटाएँ", es: "Eliminar foto", fr: "Supprimer la photo", de: "Foto entfernen", pt: "Remover foto", ru: "Удалить фото" },
@@ -932,6 +938,13 @@ function avatarHtml(acc: AccountRecord | undefined, name: string, online: boolea
     : fallback;
   return `<div class="av-wrap">${inner}${online ? '<span class="dot"></span>' : ""}</div>`;
 }
+// Foto grup (v1.0.3): kalau grup punya photoUrl tampilkan fotonya,
+// kalau tidak tampilkan kotak "#" berwarna seperti sebelumnya. Foto
+// gagal dimuat menghapus dirinya (onerror) sehingga kotak "#" tampil.
+function groupAvatarHtml(g: GroupChatRecord, big = false): string {
+  if (g.photoUrl) return `<img class="group-av-img${big ? " big" : ""}" src="${esc(g.photoUrl)}" alt="" onerror="this.remove()" />`;
+  return `<div class="group-av${big ? " big" : ""}" style="background:${colorFor(g.id, GROUP_COLORS)}">#</div>`;
+}
 function ownerDotColor(): string {
   return store.ownerStatusKind === "sibuk" ? "#f59e0b" : store.ownerStatusKind === "tidur" ? "#9aa3b2" : "var(--green)";
 }
@@ -1304,6 +1317,15 @@ function anchorFromEl(el: HTMLElement): CtxAnchor {
 function groupById(id: string): GroupChatRecord | undefined {
   return snapshot?.groupChats.find((g) => g.id === id);
 }
+// Ganti/hapus foto grup (v1.0.3): foto dikirim sebagai data URL lewat
+// update_group_chat (photoUrl kosong = hapus foto, kembali ke kotak "#").
+async function changeGroupPhoto(groupId: string, photoUrl: string) {
+  const g = groupById(groupId);
+  if (!g) return;
+  const ok = await call("update_group_chat", { groupId, name: g.name, members: g.members, photoUrl });
+  if (ok) toast(T(photoUrl ? "Foto grup diganti." : "Foto grup dihapus."));
+  render();
+}
 function directChatOf(uuid: string) {
   // UUID unik lintas provider (akun Muse & agen eksternal), jadi cukup
   // cocokkan UUID-nya; provider diambil dari catatan akun saat mengirim.
@@ -1444,7 +1466,9 @@ async function ensureDefaultGroups() {
   if (accounts.length === 0) return;
   syncingGroups = true;
   try {
-    const wanted = ["AgentKu", "Divisi 1", "Divisi 2"];
+    // Grup bawaan yang sudah dihapus user (v1.0.3) tidak dibuat lagi:
+    // namanya dicatat di store.deletedDefaultGroupNames saat dihapus.
+    const wanted = ["AgentKu", "Divisi 1", "Divisi 2"].filter((n) => !store.deletedDefaultGroupNames.includes(n));
     const members: AccountKey[] = accounts.map((a) => ({ providerId: "muse", uuid: a.uuid }));
     for (const name of wanted) {
       // Periksa ulang penjaga sebelum SETIAP perintah: login bisa mulai di
@@ -1609,7 +1633,7 @@ async function mockCall(cmd: string, args?: Record<string, unknown>): Promise<un
     }
     case "update_group_chat": {
       const g = snap.groupChats.find((x) => x.id === args?.groupId);
-      if (g) { g.name = String(args?.name ?? g.name); g.members = (args?.members as AccountKey[]) ?? g.members; }
+      if (g) { g.name = String(args?.name ?? g.name); g.members = (args?.members as AccountKey[]) ?? g.members; if (args?.photoUrl !== undefined) g.photoUrl = args.photoUrl ? String(args.photoUrl) : null; }
       return snap;
     }
     case "delete_group_chat": snap.groupChats = snap.groupChats.filter((x) => x.id !== args?.groupId); return snap;
@@ -1950,6 +1974,27 @@ function closeRoom() {
   render();
 }
 
+// ---------- tombol kembali Android (v1.0.3) ----------
+// Sebelumnya tombol kembali HP langsung keluar aplikasi karena SPA ini
+// tidak memakai history browser. onBackButtonPress (Tauri 2.9+, core di
+// sini 2.12.6) mengambil alih tombol kembali, jadi urutan di dalam
+// aplikasi: tutup modal dulu, lalu keluar dari ruang/pengaturan/tab,
+// keluar aplikasi hanya di halaman utama dan ditekan 2x dalam 2 detik.
+let lastBackExitAt = 0;
+function handleAndroidBack() {
+  if (modal.kind === "voiceCall") { endCall(true); return; }
+  if (modal.kind !== "none") { modal = { kind: "none" }; render(); return; }
+  if (selectMode) { selectMode = null; render(); return; }
+  if (roomSearchOpen) { roomSearchOpen = false; roomSearchQuery = ""; render(); return; }
+  if (room) { closeRoom(); return; }
+  if (settingsPage !== null) { settingsPage = null; render(); return; }
+  if (tab !== "chat") { tab = "chat"; render(); return; }
+  const now = Date.now();
+  if (now - lastBackExitAt < 2000) { void exit(0); return; }
+  lastBackExitAt = now;
+  toast(T("Tekan sekali lagi untuk keluar"));
+}
+
 // ---------- chat tab ----------
 function renderChatTab(): string {
   const accounts = talkAccounts();
@@ -1987,7 +2032,7 @@ function renderChatTab(): string {
     const last = g.messages.slice(-1)[0];
     const preview = last ? `${last.role === "user" ? store.ownerName : memberName(last.sender, last.senderName)}: ${msgPreviewText(last)}` : "Belum ada pesan · ketuk untuk mulai";
     return `<button class="card" data-open-group="${g.id}" data-longpress-group="${g.id}">
-      <div class="group-av" style="background:${colorFor(g.id, GROUP_COLORS)}">#</div>
+      ${groupAvatarHtml(g)}
       <div class="main"><div class="name">${esc(g.name)}</div><div class="sub">${esc(preview)}</div></div>
       ${last ? `<span class="time">${fmtClock(last.createdAtMs)}</span>` : ""}
       ${unread > 0 ? `<span class="badge">${unread}</span>` : ""}
@@ -2120,7 +2165,7 @@ function renderRoom(): string {
     title = group.name;
     const onlineN = group.members.map((m) => accountByUuid(m.uuid)).filter((a) => a && isOnline(a)).length + 1;
     sub = typing.length ? `<span class="typing">${esc(typing[0])} sedang mengetik...</span>` : `${onlineN} online · ${group.members.length + 1} anggota`;
-    headAv = `<div class="group-av" style="background:${colorFor(group.id, GROUP_COLORS)}">#</div>`;
+    headAv = groupAvatarHtml(group);
   } else if (acc) {
     title = acc.alias;
     sub = typing.length ? `<span class="typing">sedang mengetik...</span>`
@@ -3594,7 +3639,7 @@ function renderSettings(): string {
       ${settingsMenuRow("keamanan", "security", "Keamanan", store.pinHash ? "Kunci aplikasi aktif" : "Kunci aplikasi mati")}
       ${settingsMenuRow("notifikasi", "notifications", "Notifikasi", store.notif.enabled ? "Notifikasi aktif" : "Notifikasi mati")}
       ${settingsMenuRow("bahasa", "language", "Bahasa", langLabel)}
-      ${settingsMenuRow("tentang", "about", "Tentang AgentKu", "Versi 1.0.2 · Cadangan")}
+      ${settingsMenuRow("tentang", "about", "Tentang AgentKu", "Versi 1.0.3 · Cadangan")}
     </div>
     <div class="section-head"><h2>Lanjutan</h2><span>tetap simpel, semua bisa</span></div>
     <div class="set-menu">
@@ -3602,7 +3647,7 @@ function renderSettings(): string {
       ${settingsMenuRow("agen", "agent", "Agen API & CLI", `${(snapshot?.externalAgents ?? []).length} agen · OpenAI, DeepSeek, Ollama, CLI`)}
       ${settingsMenuRow("sinkron", "sync", "Sinkronisasi", "QR/LAN · WebDAV · Cadangan terenkripsi")}
     </div>
-    <div class="note" style="text-align:center">AgentKu versi 1.0.2<br><span style="font-weight:700">Dikembangkan oleh Ayyubi Ahmad</span></div>`;
+    <div class="note" style="text-align:center">AgentKu versi 1.0.3<br><span style="font-weight:700">Dikembangkan oleh Ayyubi Ahmad</span></div>`;
   }
 
   if (settingsPage === "profil") {
@@ -3834,7 +3879,7 @@ function renderSettings(): string {
   <div class="set-card">
     <h3>Tentang AgentKu</h3>
     <div class="desc">Chat multi akun agent dalam satu ruang. AgentKu adalah rebuild dari NexoraTalk (basis multi-agent-account-manager, Apache-2.0). Kanal agent bersifat tidak resmi dan bisa berubah sewaktu-waktu; fallback WebView tersedia lewat halaman login akun.</div>
-    <div class="set-row"><div class="lbl">Versi aplikasi</div><span class="status-pill on">1.0.2</span></div>
+    <div class="set-row"><div class="lbl">Versi aplikasi</div><span class="status-pill on">1.0.3</span></div>
     <div class="set-row"><div class="lbl">Pengembang</div><b>Ayyubi Ahmad</b></div>
     <div class="note" style="margin-top:10px">Lisensi: AgentKu dibangun di atas multi-agent-account-manager (Apache License 2.0).</div>
   </div>
@@ -3844,7 +3889,7 @@ function renderSettings(): string {
     <div class="note">⚠️ Peringatan: kata sandi cadangan tidak bisa dipulihkan bila lupa. Simpan baik-baik.</div>
     <div class="btn-row"><button class="btn" id="btn-backup-create">Buat cadangan</button><button class="btn ghost" id="btn-backup-restore">Pulihkan cadangan</button></div>
   </div>
-  <div class="note" style="text-align:center">AgentKu versi 1.0.2<br><span style="font-weight:700">Dikembangkan oleh Ayyubi Ahmad</span></div>`;
+  <div class="note" style="text-align:center">AgentKu versi 1.0.3<br><span style="font-weight:700">Dikembangkan oleh Ayyubi Ahmad</span></div>`;
 }
 
 // ---------- halaman Sinkronisasi (replika panel Nexora) ----------
@@ -4483,7 +4528,10 @@ function renderModal(): string {
         <button class="menu-item" id="gm-clear">${icon("trash", store.theme)} Kosongkan pesan</button>
         <button class="menu-item" id="gm-wallpaper">${icon("image", store.theme)} Wallpaper ruang ini</button>
         ${store.wallpaperRooms[`g:${g.id}`] ? `<button class="menu-item" id="gm-wallpaper-del">Kembalikan wallpaper ke bawaan</button>` : ""}
-        ${isDefault ? `<div class="note">Grup bawaan — anggotanya selalu semua akun Muse.</div>` : `<button class="menu-item danger" id="gm-delete">${icon("trash", store.theme)} Hapus grup</button>`}`);
+        ${isDefault ? `<div class="note">Grup bawaan — anggotanya selalu semua akun Muse.</div>` : ""}
+        <button class="menu-item" id="gm-photo">${icon("image", store.theme)} Ganti foto grup</button>
+        ${g.photoUrl ? `<button class="menu-item" id="gm-photo-del">${icon("trash", store.theme)} Hapus foto grup</button>` : ""}
+        <button class="menu-item danger" id="gm-delete">${icon("trash", store.theme)} Hapus grup</button>`);
     }
     case "renameGroup": {
       const g = groupById(m.groupId);
@@ -4658,7 +4706,7 @@ function renderModal(): string {
       const onlineN = g.members.map((x) => accountByUuid(x.uuid)).filter((a) => a && isOnline(a)).length + 1;
       return sheet(g.name, `
         <div class="profile-center">
-          <div class="group-av big" style="background:${colorFor(g.id, GROUP_COLORS)}">#</div>
+          ${groupAvatarHtml(g, true)}
           <div class="pname">${esc(g.name)}</div>
           <div class="pstatus">${g.members.length + 1} anggota · ${onlineN} online</div>
         </div>
@@ -4668,7 +4716,7 @@ function renderModal(): string {
           ${g.members.map((x) => { const a = accountByUuid(x.uuid); return a ? `<button class="member-row" data-member-open="${a.uuid}">${avatarHtml(a, a.alias, isOnline(a))}<span><b>${esc(a.alias)}</b><div class="sub">${accountBusy(a) ? "Sedang bekerja…" : esc(presenceText(a))}</div></span><span class="chev">›</span></button>` : ""; }).join("")}
         </div></div>
         <div class="btn-row"><button class="btn" id="gd-open">${icon("chat", store.theme)} Buka grup</button><button class="btn ghost" id="gd-members">${icon("contacts", store.theme)} Kelola anggota</button></div>
-        <div class="btn-row" style="margin-top:8px"><button class="btn ghost" id="gd-wallpaper">${icon("image", store.theme)} Wallpaper ruang ini</button><button class="btn ghost" id="gd-rename">${icon("edit", store.theme)} Ganti nama</button></div>`);
+        <div class="btn-row" style="margin-top:8px"><button class="btn ghost" id="gd-photo">${icon("image", store.theme)} Ganti foto</button><button class="btn ghost" id="gd-wallpaper">${icon("image", store.theme)} Wallpaper ruang ini</button><button class="btn ghost" id="gd-rename">${icon("edit", store.theme)} Ganti nama</button></div>`);
     }
     case "promptEditor": {
       return sheet(m.id ? "Ubah shortcut" : "Shortcut baru", `
@@ -4904,6 +4952,8 @@ function bindModal() {
     $("#gm-members")?.addEventListener("click", () => { modal = { kind: "groupMembers", groupId: m.groupId }; render(); });
     $("#gm-clear")?.addEventListener("click", () => { modal = { kind: "confirm", title: "Kosongkan pesan?", body: `Semua pesan di ${g?.name ?? "grup"} dihapus dari HP ini.`, action: "clear-group", payload: m.groupId }; render(); });
     $("#gm-delete")?.addEventListener("click", () => { modal = { kind: "confirm", title: "Hapus grup?", body: `Grup ${g?.name ?? ""} beserta pesannya dihapus.`, action: "delete-group", payload: m.groupId }; render(); });
+    $("#gm-photo")?.addEventListener("click", () => { modal = { kind: "none" }; render(); pickPhoto((dataUrl) => { void changeGroupPhoto(m.groupId, dataUrl); }); });
+    $("#gm-photo-del")?.addEventListener("click", () => { modal = { kind: "none" }; render(); void changeGroupPhoto(m.groupId, ""); });
   }
   if (m.kind === "renameGroup") {
     $("#btn-rename-save")?.addEventListener("click", async () => {
@@ -5070,7 +5120,18 @@ function bindModal() {
       if (action === "del-prompt" && payload) { await call("delete_prompt_template", { id: payload }); toast(T("Shortcut dihapus.")); }
       if (action === "del-agent" && payload) { await call("delete_external_agent", { id: payload }); toast(T("Agen dihapus.")); }
       if (action === "clear-group" && payload) await call("clear_group_messages", { groupId: payload });
-      if (action === "delete-group" && payload) { await call("delete_group_chat", { groupId: payload }); if (room?.kind === "group" && room.id === payload) room = null; }
+      if (action === "delete-group" && payload) {
+        const gDel = groupById(payload);
+        const ok = await call("delete_group_chat", { groupId: payload });
+        // Grup bawaan yang dihapus dicatat namanya supaya ensureDefaultGroups
+        // tidak membuatnya lagi saat aplikasi dibuka berikutnya (v1.0.3).
+        if (ok && gDel && ["AgentKu", "Divisi 1", "Divisi 2"].includes(gDel.name)) {
+          if (!store.deletedDefaultGroupNames.includes(gDel.name)) store.deletedDefaultGroupNames.push(gDel.name);
+          store.defaultGroupIds = store.defaultGroupIds.filter((id) => id !== payload);
+          saveStore();
+        }
+        if (room?.kind === "group" && room.id === payload) room = null;
+      }
       if (action === "pin-off") { store.pinHash = null; saveStore(); toast("Kunci PIN dimatikan."); }
       render();
     });
@@ -5202,6 +5263,7 @@ function bindModal() {
     $("#gd-open")?.addEventListener("click", () => { modal = { kind: "none" }; openRoom({ kind: "group", id: m.groupId }); });
     $("#gd-members")?.addEventListener("click", () => { modal = { kind: "groupMembers", groupId: m.groupId }; render(); });
     $("#gd-wallpaper")?.addEventListener("click", () => { modal = { kind: "wallpaperPick", target: `g:${m.groupId}` }; render(); });
+    $("#gd-photo")?.addEventListener("click", () => { modal = { kind: "none" }; render(); pickPhoto((dataUrl) => { void changeGroupPhoto(m.groupId, dataUrl); }); });
     $("#gd-rename")?.addEventListener("click", () => { modal = { kind: "renameGroup", groupId: m.groupId }; render(); });
   }
   if (m.kind === "promptEditor") {
@@ -5366,6 +5428,9 @@ async function initInner() {
       });
       await listen("notification-open-target", () => { tab = "chat"; room = null; render(); });
     } catch { /* event opsional */ }
+    // Tombol kembali Android (v1.0.3): di desktop perintah ini tidak ada,
+    // pendaftarannya gagal dan diabaikan.
+    void onBackButtonPress(() => { handleAndroidBack(); }).catch(() => { /* bukan Android */ });
   }
   await call("get_manager_state");
   // Samakan zoom backend dengan pilihan ukuran huruf tersimpan agar

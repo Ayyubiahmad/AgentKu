@@ -554,6 +554,9 @@ pub struct GroupChatRecord {
   pub max_relay_hops: u8,
   #[serde(default)]
   pub thread_bindings: Vec<GroupThreadBinding>,
+  /// Foto grup (v1.0.3): data URL; None = pakai kotak "#" bawaan.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub photo_url: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1741,6 +1744,7 @@ fn migrate_from_value(root: Value) -> Result<(AccountsStoreFile, bool), String> 
         workflow_mode,
         max_relay_hops,
         thread_bindings,
+        photo_url: None,
       });
     }
   }

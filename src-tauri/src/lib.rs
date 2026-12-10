@@ -1908,11 +1908,12 @@ async fn update_group_chat(
   group_id: String,
   name: String,
   members: Vec<AccountKey>,
+  photo_url: Option<String>,
 ) -> Result<ManagerSnapshot, String> {
   if webview.label() != "manager" {
     return Err("Hanya halaman pengelolaan akun yang dapat mengedit obrolan grup".to_string());
   }
-  mgr.update_group_chat(&app, group_id, name, members).await
+  mgr.update_group_chat(&app, group_id, name, members, photo_url).await
 }
 
 #[tauri::command]

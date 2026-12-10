@@ -330,6 +330,8 @@ export interface GroupChatRecord {
   workflowMode?: GroupWorkflowMode;
   maxRelayHops?: number;
   threadBindings?: GroupThreadBinding[];
+  /** Foto grup (v1.0.3): data URL, null/undefined = pakai kotak "#" bawaan. */
+  photoUrl?: string | null;
 }
 
 export interface CueDirectChatRecord {

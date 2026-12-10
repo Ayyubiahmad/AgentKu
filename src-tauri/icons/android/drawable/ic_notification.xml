@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon kecil notifikasi Android (v1.0.3).
+     Aturan Android: ikon notifikasi harus siluet putih di atas latar
+     transparan — sistem yang memberi warna/tint. Bentuknya gerbang
+     (logo AgentKu) yang disederhanakan: lengkung gerbang + pintu.
+     Sebelumnya tidak ada drawable ini, jadi plugin notifikasi memakai
+     android.R.drawable.ic_dialog_info (huruf "i").
+     Dipasang lewat .icon("ic_notification") di session_manager.rs dan
+     disalin ke build oleh scripts/sync-android-resources.mjs
+     (cpSync src-tauri/icons/android/ -> gen/android res/). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4,21 L4,9 C4,5.1 7.1,2 11,2 L13,2 C16.9,2 20,5.1 20,9 L20,21 L17,21 L17,10 C17,7.2 15.2,5 12,5 C8.8,5 7,7.2 7,10 L7,21 Z M10,21 L10,13 L14,13 L14,21 Z" />
+</vector>

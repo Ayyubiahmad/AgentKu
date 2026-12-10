@@ -5207,7 +5207,12 @@ impl SessionManager {
       perm = notif.request_permission().unwrap_or(PermissionState::Denied);
     }
     if perm == PermissionState::Granted {
-      let _ = notif.builder().id(notif_id).title(title).body(body).show();
+      // Ikon notifikasi Android (v1.0.3): drawable ic_notification; tanpa
+      // ini Android memakai android.R.drawable.ic_dialog_info (huruf "i").
+      let builder = notif.builder().id(notif_id).title(title).body(body);
+      #[cfg(target_os = "android")]
+      let builder = builder.icon("ic_notification").icon_color("#5288c1");
+      let _ = builder.show();
     }
   }
 
@@ -5440,10 +5445,14 @@ impl SessionManager {
         if perm != PermissionState::Granted {
           return Err("Izin notifikasi sistem belum diberikan, silakan izinkan \"AgentKu\" mengirim notifikasi di pengaturan sistem".to_string());
         }
-        notif
+        // Ikon notifikasi Android (v1.0.3): drawable ic_notification.
+        let builder = notif
           .builder()
           .title("AgentKu · Uji notifikasi")
-          .body("Notifikasi balasan AI sudah aktif")
+          .body("Notifikasi balasan AI sudah aktif");
+        #[cfg(target_os = "android")]
+        let builder = builder.icon("ic_notification").icon_color("#5288c1");
+        builder
           .show()
           .map_err(|e| format!("Gagal mengirim notifikasi uji: {e}"))
       })
@@ -5478,10 +5487,15 @@ impl SessionManager {
             .to_string(),
         );
       }
-      notif
+      // Ikon notifikasi Android (v1.0.3): drawable ic_notification; tanpa
+      // ini Android memakai android.R.drawable.ic_dialog_info (huruf "i").
+      let builder = notif
         .builder()
         .title(if title.is_empty() { "AgentKu".to_string() } else { title })
-        .body(body)
+        .body(body);
+      #[cfg(target_os = "android")]
+      let builder = builder.icon("ic_notification").icon_color("#5288c1");
+      builder
         .show()
         .map_err(|e| format!("Gagal mengirim notifikasi: {e}"))
     })
@@ -20984,6 +20998,7 @@ impl SessionManager {
         workflow_mode: GroupWorkflowMode::Parallel,
         max_relay_hops: 2,
         thread_bindings: Vec::new(),
+        photo_url: None,
       };
       let new_id = record.id.clone();
       locked.store.group_chats.push(record);
@@ -21012,6 +21027,8 @@ impl SessionManager {
     group_id: String,
     name: String,
     members: Vec<AccountKey>,
+    // Foto grup (v1.0.3): None = tidak diubah; Some("") = hapus foto.
+    photo_url: Option<String>,
   ) -> Result<ManagerSnapshot, String> {
     let clean_name = name.trim();
     if clean_name.is_empty() {
@@ -21036,8 +21053,17 @@ impl SessionManager {
       let prev_name = locked.store.group_chats[idx].name.clone();
       let prev_roles = locked.store.group_chats[idx].member_roles.clone();
       let prev_bindings = locked.store.group_chats[idx].thread_bindings.clone();
+      let prev_photo = locked.store.group_chats[idx].photo_url.clone();
       locked.store.group_chats[idx].name = clean_name.to_string();
       locked.store.group_chats[idx].members = valid_members.clone();
+      // Foto grup (v1.0.3): None = tidak diubah; Some("") = hapus foto.
+      if let Some(photo) = photo_url {
+        locked.store.group_chats[idx].photo_url = if photo.trim().is_empty() {
+          None
+        } else {
+          Some(photo)
+        };
+      }
       locked.store.group_chats[idx]
         .member_roles
         .retain(|mr| valid_members.contains(&mr.member));
@@ -21049,6 +21075,7 @@ impl SessionManager {
         locked.store.group_chats[idx].members = existing_members;
         locked.store.group_chats[idx].member_roles = prev_roles;
         locked.store.group_chats[idx].thread_bindings = prev_bindings;
+        locked.store.group_chats[idx].photo_url = prev_photo;
         return Err(err);
       }
 
@@ -25666,6 +25693,7 @@ mod tests {
       workflow_mode: GroupWorkflowMode::Parallel,
       max_relay_hops: 2,
       thread_bindings: Vec::new(),
+      photo_url: None,
       messages: vec![
         GroupChatMessage {
           id: "msg-old-removed".to_string(),
@@ -25966,6 +25994,7 @@ mod tests {
         workflow_mode: GroupWorkflowMode::A2aRelay,
         max_relay_hops: 2,
         thread_bindings: vec![GroupThreadBinding {
+        photo_url: None,
           member: k3.clone(),
           thread_url: "https://muse.ai/c/bound-1".to_string(),
           updated_at_ms: 1,
@@ -26129,6 +26158,7 @@ mod tests {
       workflow_mode: GroupWorkflowMode::Parallel,
       max_relay_hops: 2,
       thread_bindings: Vec::new(),
+      photo_url: None,
     });
     let eligible = SessionManager::collect_group_eligible_members_locked(&locked, 0);
 
@@ -26254,6 +26284,7 @@ mod tests {
       workflow_mode: GroupWorkflowMode::Parallel,
       max_relay_hops: 2,
       thread_bindings: Vec::new(),
+      photo_url: None,
     });
     let eligible = SessionManager::collect_group_eligible_members_locked(&locked, 0);
 
@@ -26381,6 +26412,7 @@ mod tests {
         workflow_mode: GroupWorkflowMode::Parallel,
         max_relay_hops: 2,
         thread_bindings: vec![],
+        photo_url: None,
       }],
       external_agents: Vec::new(),
       cue_direct_chats: Vec::new(),

@@ -70,7 +70,13 @@ function glyph(name: IconName, stroke: string, sw: number, cap: string): string 
     case "qr": return `<rect ${b} x="4" y="4" width="6" height="6" rx="1"/><path ${s} d="M14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM20 14v.01M14 20v.01M17 17h3v3h-3z"/>`;
     case "download": return `<path ${bs} d="M12 4v10M7.5 10.5L12 15l4.5-4.5"/><path ${s} d="M5 20h14"/>`;
     case "upload": return `<path ${bs} d="M12 14V4M7.5 8L12 3.5 16.5 8"/><path ${s} d="M5 20h14"/>`;
-    case "send": return `<path ${b} d="M22 2l-7 20-4-9-9-4z"/><path ${s} d="M22 2L11 13"/>`;
+    // Kirim: pesawat kertas PUTIH (bukan biru) + garis biru di tengahnya.
+    // Sebelumnya pesawatnya diisi biru (#5288c1) — sama dengan warna latar
+    // tombol kirim (.send-btn, var(--accent)) — sehingga pesawatnya
+    // tidak terlihat dan yang tersisa hanya garis putih diagonalnya,
+    // yang di layar HP terlihat seperti pensil. Dengan isi putih,
+    // pesawatnya jelas di atas tombol biru maupun di latar gelap.
+    case "send": return `<path ${f} d="M22 2l-7 20-4-9-9-4z"/><path ${bs} d="M22 2L11 13"/>`;
     case "pin": return `<path ${s} d="M14.5 4.5l5 5M13 6l5 5-3.2 1-2.3 4.3-1.7-1.7L6.5 18.9l-2.4 1.6 1.6-2.4 4.3-4.3-1.7-1.7L12.6 9.8zM9 15l-4.5 4.5"/><circle ${b} cx="17" cy="7" r="2"/>`;
     case "mic": return `<rect ${s} x="9" y="2.5" width="6" height="11" rx="3"/><circle ${b} cx="12" cy="8" r="2"/><path ${s} d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>`;
     case "reaction": return `<circle ${s} cx="12" cy="12" r="8.5"/><path ${s} d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/><circle ${b} cx="9" cy="10" r="1.05"/><circle ${f} cx="15" cy="10" r="1.05"/>`;
