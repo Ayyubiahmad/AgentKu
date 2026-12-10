@@ -322,7 +322,7 @@ const STR: Record<string, Partial<Record<LangId, string>>> = {
   "(Xiaomi/POCO: di menu Izin).": { en: "(Xiaomi/POCO: in the Permissions menu).", zh: "（小米/POCO：在权限菜单中）。", ja: "（Xiaomi/POCO：権限メニュー内）。", ko: "(Xiaomi/POCO: 권한 메뉴에서).", ar: "(Xiaomi/POCO: في قائمة الأذونات).", hi: "(Xiaomi/POCO: अनुमतियाँ मेनू में)।", es: "(Xiaomi/POCO: en el menú Permisos).", fr: "(Xiaomi/POCO : dans le menu Autorisations).", de: "(Xiaomi/POCO: im Menü Berechtigungen).", pt: "(Xiaomi/POCO: no menu Permissões).", ru: "(Xiaomi/POCO: в меню Разрешения)." },
   "Tentang AgentKu": { en: "About AgentKu", zh: "关于 AgentKu", ja: "AgentKu について", ko: "AgentKu 정보", ar: "حول AgentKu", hi: "AgentKu के बारे में", es: "Acerca de AgentKu", fr: "À propos de AgentKu", de: "Über AgentKu", pt: "Sobre o AgentKu", ru: "О AgentKu" },
   "Chat multi akun agent dalam satu ruang. AgentKu adalah rebuild dari NexoraTalk (basis multi-agent-account-manager, Apache-2.0). Kanal agent bersifat tidak resmi dan bisa berubah sewaktu-waktu; fallback WebView tersedia lewat halaman login akun.": { en: "Multi-account agent chat in one space. AgentKu is a rebuild of NexoraTalk (based on multi-agent-account-manager, Apache-2.0). The agent channel is unofficial and may change anytime; a WebView fallback is available via the account sign-in page.", zh: "在一个空间中进行多账号 agent 聊天。AgentKu 是 NexoraTalk 的重建版本（基于 multi-agent-account-manager，Apache-2.0）。agent 通道为非官方，可能随时变化；可通过账号登录页使用 WebView 备用方案。", ja: "1つの空間で複数アカウントの agent チャット。AgentKu は NexoraTalk の再構築版です（multi-agent-account-manager 基盤、Apache-2.0）。agent チャンネルは非公式でいつでも変わる可能性があります。アカウントのログインページから WebView フォールバックが使えます。", ko: "하나의 공간에서 다중 계정 agent 채팅. AgentKu는 NexoraTalk을 다시 만든 버전입니다 (multi-agent-account-manager 기반, Apache-2.0). agent 채널은 비공식이며 언제든 바뀔 수 있습니다. 계정 로그인 페이지에서 WebView 대체 수단을 사용할 수 있습니다.", ar: "محادثة agent متعددة الحسابات في مكان واحد. AgentKu نسخة أعيد بناؤها من NexoraTalk (مبنية على multi-agent-account-manager، Apache-2.0). قناة agent غير رسمية وقد تتغير في أي وقت؛ يتوفر بديل WebView عبر صفحة دخول الحساب.", hi: "एक ही स्थान में बहु-खाता agent चैट। AgentKu NexoraTalk का पुनर्निर्माण है (multi-agent-account-manager पर आधारित, Apache-2.0)। agent चैनल अनौपचारिक है और कभी भी बदल सकता है; खाता लॉगिन पृष्ठ से WebView विकल्प उपलब्ध है।", es: "Chat agent multicuenta en un solo espacio. AgentKu es una reconstrucción de NexoraTalk (basado en multi-agent-account-manager, Apache-2.0). El canal agent es no oficial y puede cambiar en cualquier momento; hay alternativa WebView en la página de acceso.", fr: "Chat agent multi-comptes en un seul espace. AgentKu est une reconstruction de NexoraTalk (basé sur multi-agent-account-manager, Apache-2.0). Le canal agent est non officiel et peut changer à tout moment ; un repli WebView est disponible via la page de connexion.", de: "Agent-Chat mit mehreren Konten in einem Raum. AgentKu ist ein Neuaufbau von NexoraTalk (basierend auf multi-agent-account-manager, Apache-2.0). Der Agent-Kanal ist inoffiziell und kann sich jederzeit ändern; ein WebView-Fallback ist über die Anmeldeseite verfügbar.", pt: "Bate-papo agent com várias contas num só espaço. AgentKu é uma reconstrução do NexoraTalk (baseado no multi-agent-account-manager, Apache-2.0). O canal agent é não oficial e pode mudar a qualquer momento; há alternativa WebView na página de login.", ru: "Чат agent с несколькими аккаунтами в одном пространстве. AgentKu — это перестройка NexoraTalk (на основе multi-agent-account-manager, Apache-2.0). Канал agent неофициальный и может измениться в любой момент; есть запасной WebView через страницу входа." },
-  "AgentKu versi 1.0.3": { en: "AgentKu version 1.0.3", zh: "AgentKu 版本 1.0.3", ja: "AgentKu バージョン 1.0.3", ko: "AgentKu 버전 1.0.3", ar: "AgentKu الإصدار 1.0.3", hi: "AgentKu संस्करण 1.0.3", es: "AgentKu versión 1.0.3", fr: "AgentKu version 1.0.3", de: "AgentKu Version 1.0.3", pt: "AgentKu versão 1.0.3", ru: "AgentKu версия 1.0.3" },
+  "AgentKu versi 1.0.4": { en: "AgentKu version 1.0.4", zh: "AgentKu 版本 1.0.4", ja: "AgentKu バージョン 1.0.4", ko: "AgentKu 버전 1.0.4", ar: "AgentKu الإصدار 1.0.4", hi: "AgentKu संस्करण 1.0.4", es: "AgentKu versión 1.0.4", fr: "AgentKu version 1.0.4", de: "AgentKu Version 1.0.4", pt: "AgentKu versão 1.0.4", ru: "AgentKu версия 1.0.4" },
   "Tekan sekali lagi untuk keluar": { en: "Press back again to exit" },
   "Foto grup diganti.": { en: "Group photo changed." },
   "Foto grup dihapus.": { en: "Group photo removed." },
@@ -496,7 +496,7 @@ const STR: Record<string, Partial<Record<LangId, string>>> = {
   "Kunci aplikasi mati": { en: "App lock off", zh: "应用锁已关闭", ja: "アプリロック無効", ko: "앱 잠금 꺼짐", ar: "قفل التطبيق متوقف", hi: "ऐप लॉक बंद", es: "Bloqueo desactivado", fr: "Verrouillage désactivé", de: "App-Sperre aus", pt: "Bloqueio desligado", ru: "Блокировка выключена" },
   "Notifikasi aktif": { en: "Notifications on", zh: "通知已开启", ja: "通知オン", ko: "알림 켜짐", ar: "الإشعارات مفعّلة", hi: "सूचनाएँ चालू", es: "Notificaciones activadas", fr: "Notifications activées", de: "Benachrichtigungen an", pt: "Notificações ligadas", ru: "Уведомления включены" },
   "Notifikasi mati": { en: "Notifications off", zh: "通知已关闭", ja: "通知オフ", ko: "알림 꺼짐", ar: "الإشعارات متوقفة", hi: "सूचनाएँ बंद", es: "Notificaciones desactivadas", fr: "Notifications désactivées", de: "Benachrichtigungen aus", pt: "Notificações desligadas", ru: "Уведомления выключены" },
-  "Versi 1.0.3 · Cadangan": { en: "Version 1.0.3 · Backup", zh: "版本 1.0.3 · 备份", ja: "バージョン 1.0.3 · バックアップ", ko: "버전 1.0.3 · 백업", ar: "الإصدار 1.0.3 · النسخ الاحتياطي", hi: "संस्करण 1.0.3 · बैकअप", es: "Versión 1.0.3 · Copia", fr: "Version 1.0.3 · Sauvegarde", de: "Version 1.0.3 · Sicherung", pt: "Versão 1.0.3 · Backup", ru: "Версия 1.0.3 · Резервная копия" },
+  "Versi 1.0.4 · Cadangan": { en: "Version 1.0.4 · Backup", zh: "版本 1.0.4 · 备份", ja: "バージョン 1.0.4 · バックアップ", ko: "버전 1.0.4 · 백업", ar: "الإصدار 1.0.4 · النسخ الاحتياطي", hi: "संस्करण 1.0.4 · बैकअप", es: "Versión 1.0.4 · Copia", fr: "Version 1.0.4 · Sauvegarde", de: "Version 1.0.4 · Sicherung", pt: "Versão 1.0.4 · Backup", ru: "Версия 1.0.4 · Резервная копия" },
   "Ikon": { en: "Icon", zh: "图标", ja: "アイコン", ko: "아이콘", ar: "الأيقونة", hi: "आइकन", es: "Icono", fr: "Icône", de: "Symbol", pt: "Ícone", ru: "Значок" },
   "Ganti foto": { en: "Change photo", zh: "更换照片", ja: "写真を変更", ko: "사진 변경", ar: "تغيير الصورة", hi: "फोटो बदलें", es: "Cambiar foto", fr: "Changer la photo", de: "Foto ändern", pt: "Trocar foto", ru: "Сменить фото" },
   "Hapus foto": { en: "Remove photo", zh: "删除照片", ja: "写真を削除", ko: "사진 삭제", ar: "حذف الصورة", hi: "फोटो हटाएँ", es: "Eliminar foto", fr: "Supprimer la photo", de: "Foto entfernen", pt: "Remover foto", ru: "Удалить фото" },
@@ -1974,12 +1974,18 @@ function closeRoom() {
   render();
 }
 
-// ---------- tombol kembali Android (v1.0.3) ----------
+// ---------- tombol kembali Android (v1.0.3, diperbaiki v1.0.4) ----------
 // Sebelumnya tombol kembali HP langsung keluar aplikasi karena SPA ini
 // tidak memakai history browser. onBackButtonPress (Tauri 2.9+, core di
 // sini 2.12.6) mengambil alih tombol kembali, jadi urutan di dalam
 // aplikasi: tutup modal dulu, lalu keluar dari ruang/pengaturan/tab,
 // keluar aplikasi hanya di halaman utama dan ditekan 2x dalam 2 detik.
+// Akar masalah v1.0.3: onBackButtonPress memanggil
+// plugin:app|register_listener yang butuh izin
+// core:app:allow-register-listener — izin itu tidak ada di
+// capabilities/manager.json, jadi pendaftaran ditolak diam-diam dan
+// listener tidak pernah terpasang. v1.0.4 menambahkan izin itu (plus
+// allow-remove-listener dan allow-exit untuk exit(0)).
 let lastBackExitAt = 0;
 function handleAndroidBack() {
   if (modal.kind === "voiceCall") { endCall(true); return; }
@@ -3639,7 +3645,7 @@ function renderSettings(): string {
       ${settingsMenuRow("keamanan", "security", "Keamanan", store.pinHash ? "Kunci aplikasi aktif" : "Kunci aplikasi mati")}
       ${settingsMenuRow("notifikasi", "notifications", "Notifikasi", store.notif.enabled ? "Notifikasi aktif" : "Notifikasi mati")}
       ${settingsMenuRow("bahasa", "language", "Bahasa", langLabel)}
-      ${settingsMenuRow("tentang", "about", "Tentang AgentKu", "Versi 1.0.3 · Cadangan")}
+      ${settingsMenuRow("tentang", "about", "Tentang AgentKu", "Versi 1.0.4 · Cadangan")}
     </div>
     <div class="section-head"><h2>Lanjutan</h2><span>tetap simpel, semua bisa</span></div>
     <div class="set-menu">
@@ -3647,7 +3653,7 @@ function renderSettings(): string {
       ${settingsMenuRow("agen", "agent", "Agen API & CLI", `${(snapshot?.externalAgents ?? []).length} agen · OpenAI, DeepSeek, Ollama, CLI`)}
       ${settingsMenuRow("sinkron", "sync", "Sinkronisasi", "QR/LAN · WebDAV · Cadangan terenkripsi")}
     </div>
-    <div class="note" style="text-align:center">AgentKu versi 1.0.3<br><span style="font-weight:700">Dikembangkan oleh Ayyubi Ahmad</span></div>`;
+    <div class="note" style="text-align:center">AgentKu versi 1.0.4<br><span style="font-weight:700">Dikembangkan oleh Ayyubi Ahmad</span></div>`;
   }
 
   if (settingsPage === "profil") {
@@ -3879,7 +3885,7 @@ function renderSettings(): string {
   <div class="set-card">
     <h3>Tentang AgentKu</h3>
     <div class="desc">Chat multi akun agent dalam satu ruang. AgentKu adalah rebuild dari NexoraTalk (basis multi-agent-account-manager, Apache-2.0). Kanal agent bersifat tidak resmi dan bisa berubah sewaktu-waktu; fallback WebView tersedia lewat halaman login akun.</div>
-    <div class="set-row"><div class="lbl">Versi aplikasi</div><span class="status-pill on">1.0.3</span></div>
+    <div class="set-row"><div class="lbl">Versi aplikasi</div><span class="status-pill on">1.0.4</span></div>
     <div class="set-row"><div class="lbl">Pengembang</div><b>Ayyubi Ahmad</b></div>
     <div class="note" style="margin-top:10px">Lisensi: AgentKu dibangun di atas multi-agent-account-manager (Apache License 2.0).</div>
   </div>
@@ -3889,7 +3895,7 @@ function renderSettings(): string {
     <div class="note">⚠️ Peringatan: kata sandi cadangan tidak bisa dipulihkan bila lupa. Simpan baik-baik.</div>
     <div class="btn-row"><button class="btn" id="btn-backup-create">Buat cadangan</button><button class="btn ghost" id="btn-backup-restore">Pulihkan cadangan</button></div>
   </div>
-  <div class="note" style="text-align:center">AgentKu versi 1.0.3<br><span style="font-weight:700">Dikembangkan oleh Ayyubi Ahmad</span></div>`;
+  <div class="note" style="text-align:center">AgentKu versi 1.0.4<br><span style="font-weight:700">Dikembangkan oleh Ayyubi Ahmad</span></div>`;
 }
 
 // ---------- halaman Sinkronisasi (replika panel Nexora) ----------
@@ -5428,9 +5434,15 @@ async function initInner() {
       });
       await listen("notification-open-target", () => { tab = "chat"; room = null; render(); });
     } catch { /* event opsional */ }
-    // Tombol kembali Android (v1.0.3): di desktop perintah ini tidak ada,
-    // pendaftarannya gagal dan diabaikan.
-    void onBackButtonPress(() => { handleAndroidBack(); }).catch(() => { /* bukan Android */ });
+    // Tombol kembali Android (v1.0.4): pendaftarannya butuh izin
+    // core:app:allow-register-listener (lihat
+    // src-tauri/capabilities/manager.json). Di v1.0.3 izin itu tidak ada,
+    // jadi pendaftaran ditolak diam-diam oleh Tauri dan tombol kembali
+    // langsung keluar aplikasi di semua layar. Kegagalan dicatat lewat
+    // diag_log supaya ketahuan, bukan ditelan diam-diam.
+    void onBackButtonPress(() => { handleAndroidBack(); }).catch((e) => {
+      void invoke("diag_log", { message: `back-button: pendaftaran gagal: ${e}` }).catch(() => {});
+    });
   }
   await call("get_manager_state");
   // Samakan zoom backend dengan pilihan ukuran huruf tersimpan agar

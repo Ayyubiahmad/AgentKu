@@ -12,6 +12,9 @@
   "permissions": [
     "core:event:allow-listen",
     "core:event:allow-unlisten",
+    "core:app:allow-register-listener",
+    "core:app:allow-remove-listener",
+    "core:app:allow-exit",
     "allow-get-manager-state",
     "allow-select-provider",
     "allow-add-account",
